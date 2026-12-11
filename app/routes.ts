@@ -5,8 +5,7 @@ import { siteBase, withBase } from './site-base.ts'
 export const routes = route({
   assets: get(`${siteBase}/assets/*path`),
   home: withBase('/'),
-  // Controllers for these return a plain 404 until the posts index and
-  // resume issues replace them. Header links still use href().
+  // Header links use href(). The post controller 404s drafts.
   posts: get(withBase('/posts/')),
   // Any slug matches. The controller 404s drafts and unknown tags, and the
   // index only links the published ones, so the crawl does not fetch a 404.

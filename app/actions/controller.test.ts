@@ -138,13 +138,21 @@ describe('root controller', () => {
     assert.match(penBody, /src="\/images\/post\/progressively-enhanced-form-validation\//)
   })
 
-  it('the resume is still an HTML placeholder', async () => {
+  it('the resume renders work experience with a nested list', async () => {
     let resume = await router.fetch(new URL(routes.resume.href(), 'http://localhost'))
     let body = await resume.text()
 
     assert.equal(resume.status, 200)
     assert.match(resume.headers.get('Content-Type') ?? '', /text\/html/)
-    assert.match(body, /<h1>Resume<\/h1>/)
+    assert.match(body, /<title>Matt Brophy's Resume<\/title>/)
+    assert.match(body, /name="description" content="Matt Brophy&#39;s Resume"/)
+    assert.match(body, /href="https:\/\/shopify\.engineering\/"/)
+    assert.match(body, /href="https:\/\/reactrouter\.com\/how-to\/pre-rendering"/)
+    assert.match(body, /<ul class="resume__job-details-nested">/)
+    assert.match(body, /src="\/images\/headshot\.jpg"/)
+    assert.match(body, /href="mailto:matt@brophy\.org"/)
+    assert.match(body, /href="\/"/)
+    assert.match(body, /href="https:\/\/github\.com\/brophdawg11"/)
   })
 
   it('unknown paths are an HTML 404 in the site shell', async () => {
