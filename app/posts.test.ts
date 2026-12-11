@@ -21,6 +21,26 @@ const publishedSlugs = [
   'my-journey-to-metalsmith',
 ]
 
+const publishedTags = [
+  'angular',
+  'angularjs',
+  'blog',
+  'forms',
+  'frp',
+  'functional',
+  'javascript',
+  'metalsmith',
+  'performance',
+  'react',
+  'react-router',
+  'reactive',
+  'remix',
+  'spa',
+  'ssg',
+  'vue',
+  'vuex',
+]
+
 describe('published posts', () => {
   it('lists the 15 published slugs, newest first, and drops drafts', () => {
     let posts = getPublishedPosts()
@@ -47,5 +67,11 @@ describe('published posts', () => {
     assert.equal(vue?.displayDate, 'Nov 15, 2017')
     assert.equal(vue?.readingTime, '10 min read')
     assert.equal(vue?.permalink, '/post/a-look-inside-vues-change-detection/')
+  })
+
+  it('lists every tag on a published post and leaves the draft-only tag out', () => {
+    let tags = [...new Set(getPublishedPosts().flatMap((post) => post.tags))].toSorted()
+    assert.deepEqual(tags, publishedTags)
+    assert.equal(tags.includes('microfrontend'), false)
   })
 })
