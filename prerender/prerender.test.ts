@@ -62,6 +62,28 @@ describe('crawl', () => {
     assert.equal(script.includes('.tsx'), false)
   })
 
+  it('follows internal links on a page with a robots noindex, nofollow meta', async () => {
+    let routes = route({ home: '/', posts: get('/posts/') })
+    let router = createRouter()
+    router.get(routes.home, () =>
+      html(
+        '<html><head><meta name="robots" content="noindex, nofollow"></head><body><a href="/posts/">Blog</a></body></html>',
+      ),
+    )
+    router.get(routes.posts, () =>
+      html(
+        '<html><head><meta name="googlebot" content="noindex"></head><body><h1>Blog</h1></body></html>',
+      ),
+    )
+
+    let pages: string[] = []
+    for await (let result of crawl(router, { paths: ['/'] })) {
+      pages.push(result.pathname)
+    }
+
+    assert.deepEqual(pages.toSorted(), ['/', '/posts/'])
+  })
+
   it('fails the crawl when a linked page returns 500', async () => {
     let routes = route({ home: '/', boom: get('/boom') })
     let router = createRouter()
@@ -129,12 +151,14 @@ describe('app prerender', () => {
         ...process.env,
         NODE_ENV: 'production',
         SITE_BASE: '/brophy.org',
+        NOINDEX: 'true',
         OUTPUT_DIR: outputDir,
       },
     })
 
     let index = await fs.readFile(path.join(outputDir, 'index.html'), 'utf8')
     let notFound = await fs.readFile(path.join(outputDir, '404.html'), 'utf8')
+    assert.match(index, /noindex, nofollow/)
     assert.match(index, /src="\/brophy\.org\/[^"]+\.js"/)
     assert.match(index, /href="\/brophy\.org\/posts\/"/)
     assert.match(index, /href="\/brophy\.org\/resume\/"/)

@@ -213,7 +213,7 @@ The docs site does not use a published prerender API. `docs/site/scripts/prerend
 - Non-HTML responses (scripts, CSS, images) keep the URL path as the filepath.
 - Redirect statuses become a small HTML page with `meta http-equiv="refresh"` and `rel="canonical"`. Internal `Location`s are enqueued. We have no redirects to emit. Keep the behavior in the vendored crawler.
 - The crawler throws on any other non-OK response, which fails the prerender. That is what we want for a broken internal link.
-- Links come from `<a href>` and `<link rel="alternate">`, skipping `rel="nofollow"`, `#`, `mailto:`, `tel:`, `javascript:`, `data:`, and absolute `http(s)` or protocol-relative URLs. Assets come from `<link href>`, `<script src>`, and `<img src>`.
+- Links come from `<a href>` and `<link rel="alternate">`, skipping `rel="nofollow"`, `#`, `mailto:`, `tel:`, `javascript:`, `data:`, and absolute `http(s)` or protocol-relative URLs. A `<meta name="robots">` or `googlebot` `noindex` or `nofollow` does not stop the crawl. Those directives are for search engines. The preview sets both, and the crawl still follows every internal link. Assets come from `<link href>`, `<script src>`, and `<img src>`.
 - `url()` inside CSS is not discovered. Copying `public/` covers images and the favicon. The icon font is inlined, so it does not need discovery.
 
 `writeResult()` preserves Remix hydration comments (`<!-- rmx:h:* -->`) while rewriting `.tsx` / `.jsx` / `.mts` script URLs to `.js`. Keep that. The prerendered HTML has to boot `run()` so a click fetches another prerendered page and swaps the top frame. Dropping the hydration comments, the module script, or the import map breaks that. Those URLs are prefixed with `SITE_BASE` like every other root-absolute URL.

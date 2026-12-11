@@ -107,7 +107,8 @@ export async function* crawl<T extends RequestContext<any, any>>(
 
         enqueue(extractAssetPaths(dom.elements, pathname))
 
-        if (spider && shouldCrawlLinks(dom.elements)) {
+        // robots noindex and nofollow are for search engines. The preview sets both, and the crawl still has to follow every internal link.
+        if (spider) {
           enqueue(extractLinkPaths(dom.elements, pathname))
         }
       } else {
@@ -186,17 +187,6 @@ function extractLinkPaths(elements: HTMLElement[], baseUrl: string): string[] {
     .filter(isRelativeUrl)
     .map((href) => resolveHref(href, baseUrl))
     .filter((href): href is string => href != null)
-}
-
-function shouldCrawlLinks(elements: HTMLElement[]): boolean {
-  let hasPageNoFollowDirective = elements.some((el) => {
-    if (el.name !== 'meta') return false
-    let name = el.getAttribute('name')?.toLowerCase()
-    if (name !== 'robots' && name !== 'googlebot') return false
-    let content = el.getAttribute('content')?.toLowerCase() ?? ''
-    return content.split(/[\s,]+/).includes('nofollow')
-  })
-  return !hasPageNoFollowDirective
 }
 
 function rel(el: HTMLElement) {
