@@ -527,3 +527,68 @@ a:hover {
     display: block;
   }
 }
+
+/* ===== Post list ===== */
+.c-posts__list {
+  list-style: none;
+  padding-bottom: var(--content-padding);
+}
+
+.c-posts__item {
+  padding-bottom: var(--content-padding);
+}
+
+.c-posts__title {
+  margin-bottom: 0.25em;
+}
+
+.c-posts__excerpt {
+  padding-bottom: 1em;
+  line-height: 1.5em;
+}
+
+.c-posts__excerpt strong {
+  font-weight: bold;
+}
+
+.c-posts__excerpt em {
+  font-style: italic;
+}
+
+.c-posts__meta {
+  text-align: right;
+}
+
+.post-meta {
+  line-height: 1.5em;
+  font-style: italic;
+}
+
+@media (min-width: 768px) {
+  .post-meta {
+    line-height: 1em;
+  }
+}
+
+.post-meta__divider1,
+.post-meta__divider2 {
+  padding: 0 5px;
+}
+
+.post-meta__divider2 {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .post-meta__divider2 {
+    display: inline;
+  }
+
+  .post-meta__br {
+    display: none;
+  }
+}
+
+.post-meta__link:not(:last-child):after {
+  content: ', ';
+}

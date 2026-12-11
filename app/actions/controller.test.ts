@@ -42,18 +42,52 @@ describe('root controller', () => {
     }
   })
 
-  it('header destinations that are not built yet are HTML placeholders', async () => {
-    let posts = await router.fetch(new URL(routes.posts.href(), 'http://localhost'))
-    let resume = await router.fetch(new URL(routes.resume.href(), 'http://localhost'))
-    let postsBody = await posts.text()
-    let resumeBody = await resume.text()
+  it('GET /posts/ lists published posts and leaves drafts out', async () => {
+    let response = await router.fetch(new URL(routes.posts.href(), 'http://localhost'))
+    let html = await response.text()
 
-    assert.equal(posts.status, 200)
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
+    assert.match(html, /<title>Matt Brophy \| Web Developer<\/title>/)
+    assert.match(html, /Future Proofing Your Remix App \(Remix Blog\) ↗️/)
+    assert.match(html, /href="https:\/\/remix\.run\/blog\/future-flags"/)
+    assert.match(html, /target="_blank" rel="noopener noreferrer"/)
+    assert.match(html, /href="\/post\/the-power-of-reduce\/"/)
+    assert.match(html, /href="\/tag\/vue\/"/)
+    assert.match(html, /Nov 15, 2017/)
+    assert.match(html, /10 min read/)
+    assert.equal(html.includes('Using ViewModels'), false)
+    assert.equal(html.includes('Vue Microfrontends'), false)
+    assert.equal(html.includes('This page is not written yet'), false)
+  })
+
+  it('published post and tag URLs are placeholders, and drafts are 404', async () => {
+    let post = await router.fetch(
+      new URL(routes.post.href({ slug: 'the-power-of-reduce' }), 'http://localhost'),
+    )
+    let draft = await router.fetch(
+      new URL(routes.post.href({ slug: 'vue-microfrontends' }), 'http://localhost'),
+    )
+    let tag = await router.fetch(new URL(routes.tag.href({ tag: 'vue' }), 'http://localhost'))
+    let missing = await router.fetch(
+      new URL(routes.tag.href({ tag: 'microfrontend' }), 'http://localhost'),
+    )
+
+    assert.equal(post.status, 200)
+    assert.match(await post.text(), /<h1>The Power of Reduce<\/h1>/)
+    assert.equal(tag.status, 200)
+    assert.match(await tag.text(), /<h1>Posts tagged with vue<\/h1>/)
+    assert.equal(draft.status, 404)
+    assert.equal(missing.status, 404)
+  })
+
+  it('the resume is still an HTML placeholder', async () => {
+    let resume = await router.fetch(new URL(routes.resume.href(), 'http://localhost'))
+    let body = await resume.text()
+
     assert.equal(resume.status, 200)
-    assert.match(posts.headers.get('Content-Type') ?? '', /text\/html/)
     assert.match(resume.headers.get('Content-Type') ?? '', /text\/html/)
-    assert.match(postsBody, /<h1>Blog<\/h1>/)
-    assert.match(resumeBody, /<h1>Resume<\/h1>/)
+    assert.match(body, /<h1>Resume<\/h1>/)
   })
 
   it('unknown paths are an HTML 404 in the site shell', async () => {
