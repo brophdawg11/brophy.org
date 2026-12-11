@@ -18,6 +18,7 @@ export function Document(handle: Handle<DocumentProps>) {
   return () => {
     let { children, head, title = defaultTitle, description = defaultDescription } = handle.props
     let { href, importMap, preloads } = scriptEntry
+    let noindex = process.env.NOINDEX === 'true'
 
     return (
       <html lang="en">
@@ -26,6 +27,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{title}</title>
           <meta name="description" content={description} />
+          {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
           <link rel="icon" href={withBase('/favicon.ico')} />
           <link rel="stylesheet" href={withBase('/site.css')} />
           {head}
