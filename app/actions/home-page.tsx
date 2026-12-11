@@ -4,7 +4,7 @@ import { Shell } from './shell.tsx'
 
 export function HomePage() {
   return () => (
-    <Document>
+    <Document canonicalPath="/">
       <Shell homepage>
         <div class="c-home-content">
           <img

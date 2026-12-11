@@ -10,7 +10,11 @@ export function ResumePage() {
   let data = resumeData
 
   return () => (
-    <Document title="Matt Brophy's Resume" description="Matt Brophy's Resume">
+    <Document
+      title="Matt Brophy's Resume"
+      description="Matt Brophy's Resume"
+      canonicalPath="/resume/"
+    >
       <Shell>
         <div class="content-centered">
           <div class="resume">

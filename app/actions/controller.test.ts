@@ -23,7 +23,19 @@ describe('root controller', () => {
     assert.match(html, /<script type="module"/)
     assert.match(html, /rel="stylesheet"/)
     assert.equal(html.includes('noindex'), false)
-    assert.equal(html.includes('G-6VHREDE1NE'), false)
+    assert.match(html, /rel="canonical" href="https:\/\/www\.brophy\.org\/"/)
+    assert.match(html, /name="og:site_name" content="brophy\.org"/)
+    assert.match(html, /name="twitter:card" content="summary"/)
+    assert.match(html, /name="twitter:creator" content="@brophdawg11"/)
+    assert.match(html, /name="image" content="https:\/\/www\.brophy\.org\/images\/logo\.png"/)
+    assert.match(html, /name="og:image" content="https:\/\/www\.brophy\.org\/images\/logo\.png"/)
+    assert.match(
+      html,
+      /name="twitter:image" content="https:\/\/www\.brophy\.org\/images\/logo\.png"/,
+    )
+    assert.match(html, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-6VHREDE1NE"/)
+    assert.match(html, /gtag\('config', 'G-6VHREDE1NE'\)/)
+    assert.equal(html.includes('og:description'), false)
   })
 
   it('NOINDEX=true adds a robots meta and no analytics snippet', async () => {
@@ -76,6 +88,15 @@ describe('root controller', () => {
     let article = await post.text()
     assert.equal(post.status, 200)
     assert.match(article, /<title>The Power of Reduce<\/title>/)
+    assert.match(
+      article,
+      /name="og:url" content="https:\/\/www\.brophy\.org\/post\/the-power-of-reduce\/"/,
+    )
+    assert.match(
+      article,
+      /name="twitter:url" content="https:\/\/www\.brophy\.org\/post\/the-power-of-reduce\/"/,
+    )
+    assert.equal(article.includes('og:description'), false)
     assert.match(article, /<h1 class="c-post__title">The Power of Reduce<\/h1>/)
     assert.match(article, /class="language-js"/)
     assert.match(article, /class="token keyword"/)
@@ -153,6 +174,7 @@ describe('root controller', () => {
     assert.match(body, /href="mailto:matt@brophy\.org"/)
     assert.match(body, /href="\/"/)
     assert.match(body, /href="https:\/\/github\.com\/brophdawg11"/)
+    assert.match(body, /rel="canonical" href="https:\/\/www\.brophy\.org\/resume\/"/)
   })
 
   it('unknown paths are an HTML 404 in the site shell', async () => {

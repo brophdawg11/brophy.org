@@ -1,24 +1,45 @@
 import type { Handle, RemixNode } from 'remix/component'
+import { unsafeHTML } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 
 import { scriptEntry } from '../assets.ts'
-import { withBase } from '../site-base.ts'
+import { absoluteUrl, withBase } from '../site-base.ts'
 
 const defaultTitle = 'Matt Brophy | Web Developer'
 const defaultDescription = "Matt Brophy's Personal Website"
+const logoUrl = absoluteUrl('/images/logo.png')
+const gtagId = 'G-6VHREDE1NE'
+const gtagConfig = [
+  'window.dataLayer = window.dataLayer || [];',
+  'function gtag(){window.dataLayer.push(arguments);}',
+  "gtag('js', new Date());",
+  `gtag('config', '${gtagId}');`,
+].join('\n')
 
 export interface DocumentProps {
   children?: RemixNode
   head?: RemixNode
   title?: string
   description?: string
+  /** Site path, including the trailing slash. Home is `/`. */
+  canonicalPath?: string
+  /** Set on a post. Adds the social title and URL tags. Does not add og:description. */
+  socialTitle?: string
 }
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
-    let { children, head, title = defaultTitle, description = defaultDescription } = handle.props
+    let {
+      children,
+      head,
+      title = defaultTitle,
+      description = defaultDescription,
+      canonicalPath = '/',
+      socialTitle,
+    } = handle.props
     let { href, importMap, preloads } = scriptEntry
     let noindex = process.env.NOINDEX === 'true'
+    let canonical = absoluteUrl(canonicalPath)
 
     return (
       <html lang="en">
@@ -28,6 +49,21 @@ export function Document(handle: Handle<DocumentProps>) {
           <title>{title}</title>
           <meta name="description" content={description} />
           {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
+          <link rel="canonical" href={canonical} />
+          <meta name="og:site_name" content="brophy.org" />
+          <meta name="twitter:card" content="summary" />
+          <meta name="twitter:creator" content="@brophdawg11" />
+          <meta name="image" content={logoUrl} />
+          <meta name="og:image" content={logoUrl} />
+          <meta name="twitter:image" content={logoUrl} />
+          {socialTitle ? (
+            <>
+              <meta name="og:title" content={socialTitle} />
+              <meta name="twitter:title" content={socialTitle} />
+              <meta name="og:url" content={canonical} />
+              <meta name="twitter:url" content={canonical} />
+            </>
+          ) : null}
           <link rel="icon" href={withBase('/favicon.ico')} />
           <link rel="stylesheet" href={withBase('/site.css')} />
           {head}
@@ -37,7 +73,15 @@ export function Document(handle: Handle<DocumentProps>) {
           ))}
           <script type="module" src={href}></script>
         </head>
-        <body>{children}</body>
+        <body>
+          {noindex ? null : (
+            <>
+              <script async src={`https://www.googletagmanager.com/gtag/js?id=${gtagId}`} />
+              <script innerHTML={unsafeHTML(gtagConfig)} />
+            </>
+          )}
+          {children}
+        </body>
       </html>
     )
   }

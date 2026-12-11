@@ -7,8 +7,29 @@
 export const siteBase = process.env.SITE_BASE ?? ''
 
 /** Production origin. The Pages preview sets `SITE_ORIGIN=https://brophdawg11.github.io`. */
-export const siteOrigin = (process.env.SITE_ORIGIN ?? 'https://www.brophy.org').replace(/\/$/, '')
+const siteOrigin = (process.env.SITE_ORIGIN ?? 'https://www.brophy.org').replace(/\/$/, '')
 
 export function withBase(path: `/${string}`): string {
   return `${siteBase}${path}`
+}
+
+/** Public URL for a site path. Includes `SITE_BASE`, so the preview stays under `/brophy.org`. */
+export function absoluteUrl(path: string): string {
+  let normalized = path.startsWith('/') ? path : `/${path}`
+  return `${siteOrigin}${siteBase}${normalized}`
+}
+
+/** Drop `SITE_BASE` from a request pathname so `absoluteUrl` can add it back once. */
+export function withoutBase(pathname: string): `/${string}` {
+  let path = pathname
+  if (siteBase && (path === siteBase || path.startsWith(`${siteBase}/`))) {
+    path = path.slice(siteBase.length) || '/'
+  }
+  if (!path.startsWith('/')) path = `/${path}`
+  if (isSitePath(path)) return path
+  return '/'
+}
+
+function isSitePath(path: string): path is `/${string}` {
+  return path.startsWith('/')
 }
