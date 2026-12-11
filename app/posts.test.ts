@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { getPublishedPosts } from './posts.ts'
+import { getPostPage, getPublishedPosts, prefixSitePaths, renderPostMarkdown } from './posts.ts'
 
 const publishedSlugs = [
   'future-flags',
@@ -73,5 +73,40 @@ describe('published posts', () => {
     let tags = [...new Set(getPublishedPosts().flatMap((post) => post.tags))].toSorted()
     assert.deepEqual(tags, publishedTags)
     assert.equal(tags.includes('microfrontend'), false)
+  })
+
+  it('links a middle post to the next newer and next older posts', () => {
+    let page = getPostPage('the-power-of-reduce')
+    assert.equal(page?.next?.slug, 'async-loading-patterns-in-vue')
+    assert.equal(page?.previous?.slug, 'a-look-inside-vues-change-detection')
+    assert.equal(getPostPage('future-flags')?.next, undefined)
+    assert.equal(getPostPage('my-journey-to-metalsmith')?.previous, undefined)
+    assert.equal(getPostPage('vue-microfrontends'), undefined)
+  })
+
+  it('highlights a known fence and leaves an unknown language as plain code', () => {
+    let known = renderPostMarkdown('```js\nconst value = 1\n```')
+    assert.match(known, /class="language-js"/)
+    assert.match(known, /class="token keyword"/)
+    assert.match(known, /const/)
+
+    let unknown = renderPostMarkdown('```not-a-language\nconst value = 1 < 2\n```')
+    assert.match(unknown, /const value = 1 &lt; 2/)
+    assert.equal(unknown.includes('token'), false)
+  })
+
+  it('adds the trailing slash on root-absolute post links from the markdown', () => {
+    assert.equal(
+      prefixSitePaths('<a href="/post/instance-aware-vuex-modules-2">part 2</a>'),
+      '<a href="/post/instance-aware-vuex-modules-2/">part 2</a>',
+    )
+    assert.equal(
+      prefixSitePaths('<a href="/post/async-loading-patterns-in-vue#dynamic-vuex-modules">x</a>'),
+      '<a href="/post/async-loading-patterns-in-vue/#dynamic-vuex-modules">x</a>',
+    )
+    assert.equal(
+      prefixSitePaths('<img src="/images/post/example.png">'),
+      '<img src="/images/post/example.png">',
+    )
   })
 })

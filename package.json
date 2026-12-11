@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "marked": "18.4.1",
+    "prismjs": "1.30.0",
     "remix": "^3.4.0"
   },
   "devDependencies": {
