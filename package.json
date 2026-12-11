@@ -15,7 +15,7 @@
     "format:check": "oxfmt --check .",
     "typecheck": "tsc --noEmit",
     "test": "NODE_ENV=test remix test",
-    "build": "tsc --noEmit && NODE_ENV=production node --import remix/node-tsx --input-type=module --eval \"await import('./app/router.ts')\"",
+    "build": "NODE_ENV=production node --import remix/node-tsx prerender/build.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "engines": {
