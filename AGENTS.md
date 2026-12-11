@@ -1,41 +1,53 @@
-# brophy.org Agent Guide
+# Agent notes
 
-This app was scaffolded with `remix new`. Use these conventions when continuing to build it out.
+## Standing rule
 
-## Commands
+Use idiomatic Remix 3. This is the `remix` package, not React, React Router, or Remix 2.
 
-```sh
-npm i
-npm run dev
-npm run hmr
-npm run start
-npm test
-npm run typecheck
-```
+Do not port JSX React components, hooks, loaders, actions, or route modules from `old/`. `old/` is a side-by-side reference for content and appearance. Rethink each page with the Remix 3 router (`app/routes.ts`, `app/router.ts`, controllers in `app/actions/`), Remix components, built-in modules, and web platform APIs.
 
-Use `npm run hmr` for live server and browser updates; `npm run dev` only watches and restarts the server. `npm run start` runs in production mode without a separate build step.
+Read `node_modules/remix/INDEX.md` before using an unfamiliar API. Do not import from `old/`.
 
-## Building Features
+The installed guides win when they disagree with [`.agents/skills/remix/SKILL.md`](.agents/skills/remix/SKILL.md).
 
-Refer to `./.agents/skills/remix/SKILL.md` for the full Remix mental model and how to find guides and API READMEs through `node_modules/remix/INDEX.md`.
+## Frame navigation
 
-### Interactive Components
+The site uses Remix 3 client-side frame navigation against the prerendered HTML. `app/actions/public/entry.ts` calls `run()`. After that boots, a same-origin click fetches the destination's prerendered page and swaps the top frame in the current document. There is no server at runtime. Navigation has to work under the `/brophy.org` base path on the GitHub Pages preview (`SITE_BASE=/brophy.org`). Clicking between pages on that preview must not do a full document reload. Without JavaScript, the same links still load the static HTML as a normal document navigation.
 
-- Wrap browser-hydrated components in `clientEntry(import.meta.url, Component)` inside `app/**/public/*.tsx` (props passed from SSR must be JSON-serializable).
-- A component's setup function runs once per instance and returns a render function. Store state in setup locals, mutate them, and call `handle.update()` to re-render; read changing props from `handle.props`.
-- Event handlers use `mix={on('click', async (event, signal) => ...)}`. The handler `signal` aborts automatically on re-entry or unmount — pass `{ signal }` to `fetch()` and check `if (signal.aborted) return`.
-- Schedule mount or post-commit browser work with `handle.queueTask((signal) => ...)`.
+Do not replace this with `remix/spa`. That router runs in the browser and does not fetch the prerendered pages.
 
-## Starter Layout
+## Dependencies
 
-- `app/routes.ts` defines the shared route contract used by server and browser modules for type-safe hrefs
-- `app/router.ts` wires routes to controllers and installs the standard Remix component renderer used by actions
-- Put top-level route actions in `app/actions/controller.tsx`; add `app/actions/<route-key>/controller.tsx` for nested route maps. `app/actions/controller.test.ts` is the root controller's router smoke test
-- `app/actions/document.tsx` renders the shared HTML shell (`<ImportMap>`, preloads, browser entry script) — keep and reuse across pages
-- `app/actions/public/entry.ts` boots the browser hydration runtime — keep it; put browser-hydrated components under `app/**/public/`
-- `app/actions/public/prompt-button.tsx` is a small starter `clientEntry` example (safe to delete once you replace the welcome page)
-- `app/actions/home-page.tsx`, `public/remix-wordmark.svg`, and `public/welcome-icons.svg` are the decorative welcome page — safe to replace or delete without reading
-- `app/assets.ts` owns the server-side asset pipeline used by the asset route and render middleware
-- Root `public/` contains static files served unchanged from the app root
+- Prefer Remix 3 (`remix` and its built-in modules) and platform or web-standard APIs before a third-party library. `node_modules/remix/INDEX.md` indexes the Remix guides and API READMEs.
+- Do not add a production dependency on your own. Propose it in the PR under `## New dependencies`, with the reason and the alternatives considered, and wait for Matt's approval.
+- Dev-only tooling dependencies are allowed when they stay out of production, and they still need to be called out in the PR description.
 
-This starter intentionally begins small; add directories like `app/data/`, `app/middleware/`, `app/ui/`, and `test/` only when you need them.
+## Decisions
+
+Read [`decisions/`](decisions/README.md) only when changing a decision.
+
+A real design choice gets a new record. Copy [`decisions/0000-template.md`](decisions/0000-template.md). Records are append-only (`NNNN-title.md` with Status, Context, Decision, Alternatives, Consequences, and Superseded by). When a decision is replaced, add a new record and set **Superseded by** on the old one. Do not rewrite the old decision. The PR template has a checkbox for decision record added / N/A.
+
+## Tests
+
+Every change that adds or changes behavior ships with tests. A bug fix starts from a failing test that shows the bug, then the fix that makes it pass.
+
+A function at complexity 5 or below, with no regular expression, does not get a test whose only purpose is to exist. TypeScript complexity is measured with [cccc](https://github.com/moznion/cccc).
+
+Do not edit lint config, test config, or tsconfig to make a check pass. Fix the code or the test. No blanket suppressions: an `oxlint-disable` names the specific rule. A file-wide disable is not allowed.
+
+`old/` is reference only. It is excluded from typecheck, lint, knip, and formatting. Do not import it.
+
+## Pull requests
+
+Prove the change works in the PR description: the command that was run and the result, or a screenshot of the behavior. A green typecheck is not that evidence. This is the Prove It Works practice: check the real artifact.
+
+A PR that builds new UI includes a `## Screenshots` section with 1–2 relevant desktop screenshots, each with a one-line caption. Use a GitHub-hosted image or a cursor.com artifact URL. No phone-width screenshots. No screenshots when the PR builds no new UI. Do not commit image files.
+
+`pnpm check` is the gate: format, lint, typecheck, test, and build. It has to be green.
+
+Keep a PR small and focused, and say what changed and why. Bugbot is configured in [`.cursor/config/bugbot.yaml`](.cursor/config/bugbot.yaml). It reviews pushes and does not autofix. It reads that file from the pull request's base branch, so a change to it applies after the change merges.
+
+## Review feedback
+
+When you fix a review comment from Bugbot or Matt, push the fix, then reply on that comment's thread. For a top-level PR comment, post a PR comment that links it. The reply is `Fixed in` plus a link to the full commit SHA that fixed it. If you disagree with a Bugbot item, reply in its thread explaining why, and leave the code unchanged.

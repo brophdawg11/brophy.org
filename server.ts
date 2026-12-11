@@ -12,7 +12,7 @@ const isHmr = process.env.REMIX_NODE_HMR === '1'
 const server = await serve({
   port,
   trustProxy: isHmr,
-  fetch: router.fetch,
+  fetch: (request) => router.fetch(request),
 })
 
 if (isHmr) {

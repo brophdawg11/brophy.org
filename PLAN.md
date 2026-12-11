@@ -183,7 +183,7 @@ Follow the starter and the routing guide, not the old `app/routes/*.tsx` files:
 - `app/router.ts` builds the router: asset server, `staticFiles` for `public/`, `render()` middleware, then `router.map`.
 - Controllers in `app/actions/` return `context.render(...)`. Shared chrome is a Remix component that takes children, called by each action. There is no route-module layout and no `<Outlet>`.
 - `server.ts` exists for `pnpm dev` only.
-- Pages are documents. Do not add a client entry, a frame router, or a hydrated component unless a behavior cannot be an HTML element. The homepage, list, tags, resume, and post body do not need one.
+- Pages are documents that boot Remix 3's client frame runtime. `app/actions/public/entry.ts` calls `run()`. After that, a same-origin click fetches the destination's prerendered HTML and swaps the top frame in the current document. There is no server at runtime. This has to work under `SITE_BASE=/brophy.org` on the Pages preview: clicking between pages there must not do a full document reload. Without JavaScript, the same link is an ordinary document load. Do not switch this to `remix/spa`, which runs the router in the browser and does not fetch the prerendered pages. Named frames are not required. Do not add a second client router.
 - `SITE_BASE` is `''` in dev, CI, and the eventual production build. The Pages preview build sets `SITE_BASE=/brophy.org` (no trailing slash). Route patterns and asset URLs are prefixed with it. See [Prerender](#prerender).
 - `SITE_ORIGIN` defaults to `https://www.brophy.org`.
 - `NOINDEX=true` only on the preview build.
@@ -216,7 +216,7 @@ The docs site does not use a published prerender API. `docs/site/scripts/prerend
 - Links come from `<a href>` and `<link rel="alternate">`, skipping `rel="nofollow"`, `#`, `mailto:`, `tel:`, `javascript:`, `data:`, and absolute `http(s)` or protocol-relative URLs. Assets come from `<link href>`, `<script src>`, and `<img src>`.
 - `url()` inside CSS is not discovered. Copying `public/` covers images and the favicon. The icon font is inlined, so it does not need discovery.
 
-`writeResult()` preserves Remix hydration comments (`<!-- rmx:h:* -->`) while rewriting `.tsx` / `.jsx` / `.mts` script URLs to `.js`. Keep that. Dropping the comments breaks frame hydration if a later page adds a client component.
+`writeResult()` preserves Remix hydration comments (`<!-- rmx:h:* -->`) while rewriting `.tsx` / `.jsx` / `.mts` script URLs to `.js`. Keep that. The prerendered HTML has to boot `run()` so a click fetches another prerendered page and swaps the top frame. Dropping the hydration comments, the module script, or the import map breaks that. Those URLs are prefixed with `SITE_BASE` like every other root-absolute URL.
 
 ### What we change
 

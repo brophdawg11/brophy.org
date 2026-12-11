@@ -17,7 +17,7 @@ const app = run({
   async processClientEntryPreloads(preloads) {
     if (await detectMultipleImportMapSupport()) return preloads
 
-    preloadShim(preloads)
+    await preloadShim(preloads)
     return []
   },
 })
