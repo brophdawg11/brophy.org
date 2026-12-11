@@ -6,6 +6,9 @@
  */
 export const siteBase = process.env.SITE_BASE ?? ''
 
+/** Production origin. The Pages preview sets `SITE_ORIGIN=https://brophdawg11.github.io`. */
+export const siteOrigin = (process.env.SITE_ORIGIN ?? 'https://www.brophy.org').replace(/\/$/, '')
+
 export function withBase(path: `/${string}`): string {
   return `${siteBase}${path}`
 }

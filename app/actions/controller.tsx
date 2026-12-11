@@ -2,10 +2,11 @@ import { createController } from 'remix/router'
 
 import { assets } from '../assets.ts'
 import { routes } from '../routes.ts'
-import { getPublishedPost, isPublishedTag } from '../posts.ts'
+import { getPostPage, isPublishedTag } from '../posts.ts'
 import { HomePage } from './home-page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
 import { PlaceholderPage } from './placeholder-page.tsx'
+import { PostPage } from './post-page.tsx'
 import { PostsPage } from './posts-page.tsx'
 import { TagPage } from './tag-page.tsx'
 
@@ -20,12 +21,10 @@ export default createController(routes, {
     posts(context) {
       return context.render(<PostsPage />)
     },
-    // Issue 09 replaces this. The index links published slugs, and a linked 404
-    // fails the prerender, so those URLs stay real HTML until the post page lands.
     post(context) {
-      let post = context.params.slug ? getPublishedPost(context.params.slug) : undefined
-      if (!post) return context.render(<NotFoundPage />, { status: 404 })
-      return context.render(<PlaceholderPage title={post.title} />)
+      let slug = context.params.slug
+      if (!slug || !getPostPage(slug)) return context.render(<NotFoundPage />, { status: 404 })
+      return context.render(<PostPage slug={slug} />)
     },
     tag(context) {
       let tag = context.params.tag

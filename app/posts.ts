@@ -2,7 +2,12 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { marked } from 'marked'
+import { Marked } from 'marked'
+import Prism from 'prismjs'
+import 'prismjs/components/prism-bash.js'
+import 'prismjs/components/prism-json.js'
+import 'prismjs/components/prism-markdown.js'
+import 'prismjs/components/prism-typescript.js'
 
 import { siteBase } from './site-base.ts'
 
@@ -36,6 +41,8 @@ export interface Post {
   excerpt: string
   displayDate: string
   readingTime: string
+  /** Rendered markdown body. Prefix root-absolute URLs with `prefixSitePaths` at the page. */
+  html: string
   draft: boolean
   crossPostName?: string
   crossPostUrl?: string
@@ -50,18 +57,33 @@ export function getPublishedPosts(): Post[] {
   return cached
 }
 
-export function getPublishedPost(slug: string): Post | undefined {
-  return getPublishedPosts().find((post) => post.slug === slug)
+/** Previous is the next older published post. Next is the next newer one. */
+export function getPostPage(
+  slug: string,
+): { post: Post; previous?: Post; next?: Post } | undefined {
+  let posts = getPublishedPosts()
+  let index = posts.findIndex((post) => post.slug === slug)
+  let post = posts[index]
+  if (!post) return undefined
+  return { post, previous: posts[index + 1], next: posts[index - 1] }
 }
 
 export function isPublishedTag(tag: string): boolean {
   return getPublishedPosts().some((post) => post.tags.includes(tag))
 }
 
-/** Prefix root-absolute URLs from markdown so the preview stays under `SITE_BASE`. */
+/**
+ * Prefix root-absolute URLs from markdown so the preview stays under `SITE_BASE`.
+ * Post links in the source omit the trailing slash. The route requires one, so add it here.
+ */
 export function prefixSitePaths(html: string): string {
-  if (!siteBase) return html
-  return html.replaceAll(/(href|src)="\/(?!\/)/g, `$1="${siteBase}/`)
+  return html.replaceAll(/(href|src)="\/(?!\/)([^"]*)"/g, (_match, attr: string, rest: string) => {
+    let hashAt = rest.indexOf('#')
+    let pathname = hashAt === -1 ? rest : rest.slice(0, hashAt)
+    let hash = hashAt === -1 ? '' : rest.slice(hashAt)
+    if (/^post\/[^/]+$/.test(pathname)) pathname = `${pathname}/`
+    return `${attr}="${siteBase}/${pathname}${hash}"`
+  })
 }
 
 function readPosts(): Post[] {
@@ -89,6 +111,7 @@ function readPost(filename: string): Post {
     excerpt: firstParagraph(renderedExcerpt),
     displayDate: displayDate(attributes.postDate),
     readingTime: readingTimeText(body),
+    html: renderMarkdown(body),
     draft: attributes.draft === 'true',
     crossPostName: attributes.crossPostName,
     crossPostUrl: attributes.crossPostUrl,
@@ -143,13 +166,43 @@ function required(attributes: Record<string, string>, key: string, filename: str
   return value
 }
 
+const markdown = new Marked({ gfm: true })
+markdown.use({
+  renderer: {
+    code({ text, lang }) {
+      let highlighted = highlightCode(text, lang)
+      let language = lang ?? ''
+      let className = language === '' ? '' : ` class="language-${language}"`
+      let body = highlighted ?? escapeHtml(text)
+      return `<pre><code${className}>${body}</code></pre>\n`
+    },
+  },
+})
+
+/** Render markdown the way the live list and article do. Exported for the unknown-language test. */
+export function renderPostMarkdown(source: string): string {
+  return renderMarkdown(source)
+}
+
 function renderMarkdown(source: string): string {
   // marked 12 left quotes alone. marked 18 encodes them as &#39; and &quot;,
   // which makes the same posts render differently from the live list.
-  return marked
-    .parse(source, { async: false, gfm: true })
-    .replaceAll('&#39;', "'")
-    .replaceAll('&quot;', '"')
+  return markdown.parse(source, { async: false }).replaceAll('&#39;', "'").replaceAll('&quot;', '"')
+}
+
+function highlightCode(code: string, lang: string | undefined): string | undefined {
+  if (!lang) return undefined
+  let grammar = Prism.languages[lang]
+  if (!grammar) return undefined
+  try {
+    return Prism.highlight(code, grammar, lang)
+  } catch {
+    return undefined
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
 function firstParagraph(html: string): string {

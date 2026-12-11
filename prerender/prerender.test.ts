@@ -8,6 +8,7 @@ import { createRouter } from 'remix/router'
 import { get, route } from 'remix/routes'
 import { describe, it } from 'remix/test'
 
+import { getPublishedPosts } from '../app/posts.ts'
 import { crawl } from './crawl.ts'
 import { prerender } from './run.ts'
 
@@ -170,6 +171,23 @@ describe('app prerender', () => {
     await fs.stat(path.join(outputDir, 'images', 'logo.png'))
     await fs.stat(path.join(outputDir, 'posts', 'index.html'))
     await fs.stat(path.join(outputDir, 'resume', 'index.html'))
+    await Promise.all(
+      getPublishedPosts().map((post) =>
+        fs.stat(path.join(outputDir, 'post', post.slug, 'index.html')),
+      ),
+    )
+    let imagePost = await fs.readFile(
+      path.join(outputDir, 'post', 'beware-hidden-inputs-in-angular-filters', 'index.html'),
+      'utf8',
+    )
+    assert.match(imagePost, /src="\/brophy\.org\/images\/post\//)
+    let codepen = await fs.readFile(
+      path.join(outputDir, 'post', 'progressively-enhanced-form-validation', 'index.html'),
+      'utf8',
+    )
+    assert.match(codepen, /static\.codepen\.io\/assets\/embed\/ei\.js/)
+    await assert.rejects(fs.stat(path.join(outputDir, 'post', 'vue-microfrontends', 'index.html')))
+    await assert.rejects(fs.stat(path.join(outputDir, 'post', 'view-model-props', 'index.html')))
     await assert.rejects(fs.stat(path.join(outputDir, 'brophy.org')))
   })
 })

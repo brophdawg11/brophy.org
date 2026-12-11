@@ -73,10 +73,25 @@ describe('root controller', () => {
       new URL(routes.tag.href({ tag: 'microfrontend' }), 'http://localhost'),
     )
 
+    let article = await post.text()
     assert.equal(post.status, 200)
-    assert.match(await post.text(), /<h1>The Power of Reduce<\/h1>/)
+    assert.match(article, /<title>The Power of Reduce<\/title>/)
+    assert.match(article, /<h1 class="c-post__title">The Power of Reduce<\/h1>/)
+    assert.match(article, /class="language-js"/)
+    assert.match(article, /class="token keyword"/)
+    assert.match(article, /8 min read/)
+    assert.match(article, /href="\/post\/async-loading-patterns-in-vue\/"/)
+    assert.match(article, /href="\/post\/a-look-inside-vues-change-detection\/"/)
+    assert.match(article, /twitter\.com\/share\?text=/)
     assert.equal(draft.status, 404)
+    assert.match(await draft.text(), /<h1>Not found<\/h1>/)
     assert.equal(missing.status, 404)
+
+    let absent = await router.fetch(
+      new URL(routes.post.href({ slug: 'not-a-post' }), 'http://localhost'),
+    )
+    assert.equal(absent.status, 404)
+    assert.match(await absent.text(), /<h1>Not found<\/h1>/)
 
     let vue = await tag.text()
     assert.equal(tag.status, 200)
@@ -96,6 +111,31 @@ describe('root controller', () => {
     )
     assert.equal(unknown.status, 404)
     assert.match(await unknown.text(), /<h1>Not found<\/h1>/)
+  })
+
+  it('a cross-post omits reading time and a CodePen post includes the embed script', async () => {
+    let cross = await router.fetch(
+      new URL(routes.post.href({ slug: 'future-flags' }), 'http://localhost'),
+    )
+    let crossBody = await cross.text()
+    assert.equal(cross.status, 200)
+    assert.equal(crossBody.includes('min read'), false)
+    assert.match(crossBody, /Lazy Loading Routes in React Router 6\.4\+/)
+    assert.equal(crossBody.includes('c-post-nav__link--next'), false)
+
+    let pen = await router.fetch(
+      new URL(
+        routes.post.href({ slug: 'progressively-enhanced-form-validation' }),
+        'http://localhost',
+      ),
+    )
+    let penBody = await pen.text()
+    assert.match(penBody, /class="codepen"/)
+    assert.match(
+      penBody,
+      /<script async src="https:\/\/static\.codepen\.io\/assets\/embed\/ei\.js"><\/script>/,
+    )
+    assert.match(penBody, /src="\/images\/post\/progressively-enhanced-form-validation\//)
   })
 
   it('the resume is still an HTML placeholder', async () => {
