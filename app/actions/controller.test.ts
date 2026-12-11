@@ -22,6 +22,24 @@ describe('root controller', () => {
     assert.match(html, /target="_blank" rel="noopener noreferrer"/)
     assert.match(html, /<script type="module"/)
     assert.match(html, /rel="stylesheet"/)
+    assert.equal(html.includes('noindex'), false)
+    assert.equal(html.includes('G-6VHREDE1NE'), false)
+  })
+
+  it('NOINDEX=true adds a robots meta and no analytics snippet', async () => {
+    let previous = process.env.NOINDEX
+    process.env.NOINDEX = 'true'
+    try {
+      let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
+      let html = await response.text()
+      assert.match(html, /<meta name="robots" content="noindex, nofollow"\s*\/>/)
+      assert.equal(html.includes('googletagmanager'), false)
+      assert.equal(html.includes('google-analytics'), false)
+      assert.equal(html.includes('G-6VHREDE1NE'), false)
+    } finally {
+      if (previous === undefined) delete process.env.NOINDEX
+      else process.env.NOINDEX = previous
+    }
   })
 
   it('header destinations that are not built yet are HTML placeholders', async () => {
