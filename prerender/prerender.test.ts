@@ -152,6 +152,7 @@ describe('app prerender', () => {
         ...process.env,
         NODE_ENV: 'production',
         SITE_BASE: '/brophy.org',
+        SITE_ORIGIN: 'https://brophdawg11.github.io',
         NOINDEX: 'true',
         OUTPUT_DIR: outputDir,
       },
@@ -160,6 +161,12 @@ describe('app prerender', () => {
     let index = await fs.readFile(path.join(outputDir, 'index.html'), 'utf8')
     let notFound = await fs.readFile(path.join(outputDir, '404.html'), 'utf8')
     assert.match(index, /noindex, nofollow/)
+    assert.equal(index.includes('G-6VHREDE1NE'), false)
+    assert.match(index, /rel="canonical" href="https:\/\/brophdawg11\.github\.io\/brophy\.org\/"/)
+    assert.match(
+      index,
+      /name="og:image" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/images\/logo\.png"/,
+    )
     assert.match(index, /src="\/brophy\.org\/[^"]+\.js"/)
     assert.match(index, /href="\/brophy\.org\/posts\/"/)
     assert.match(index, /href="\/brophy\.org\/resume\/"/)
@@ -181,6 +188,10 @@ describe('app prerender', () => {
       'utf8',
     )
     assert.match(imagePost, /src="\/brophy\.org\/images\/post\//)
+    assert.match(
+      imagePost,
+      /name="og:url" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/post\/beware-hidden-inputs-in-angular-filters\/"/,
+    )
     let codepen = await fs.readFile(
       path.join(outputDir, 'post', 'progressively-enhanced-form-validation', 'index.html'),
       'utf8',

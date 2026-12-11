@@ -11,7 +11,7 @@ export function TagPage(handle: Handle<{ tag: string }>) {
     let posts = getPublishedPosts().filter((post) => post.tags.includes(tag))
 
     return (
-      <Document>
+      <Document canonicalPath={`/tag/${tag}/`}>
         <Shell>
           <div>
             <h1 class="tag__title">

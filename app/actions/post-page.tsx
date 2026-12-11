@@ -2,7 +2,7 @@ import type { Handle } from 'remix/component'
 import { unsafeHTML } from 'remix/component'
 
 import { getPostPage, prefixSitePaths, type Post } from '../posts.ts'
-import { siteOrigin, withBase } from '../site-base.ts'
+import { absoluteUrl, withBase } from '../site-base.ts'
 import { Document } from './document.tsx'
 import { PostMeta } from './post-meta.tsx'
 import { Shell } from './shell.tsx'
@@ -12,7 +12,7 @@ export function PostPage(handle: Handle<{ slug: string }>) {
     let page = getPostPage(handle.props.slug)
     if (!page) return null
     let { post, previous, next } = page
-    let pageUrl = `${siteOrigin}${post.permalink}`
+    let pageUrl = absoluteUrl(post.permalink)
     let share = `https://twitter.com/share?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(pageUrl)}`
     let discuss = `https://twitter.com/search?q=${encodeURIComponent(pageUrl)}`
     let codepen = post.html.includes('class="codepen"')
@@ -20,6 +20,8 @@ export function PostPage(handle: Handle<{ slug: string }>) {
     return (
       <Document
         title={post.title}
+        canonicalPath={post.permalink}
+        socialTitle={post.title}
         head={codepen ? <script async src="https://static.codepen.io/assets/embed/ei.js" /> : null}
       >
         <Shell>
