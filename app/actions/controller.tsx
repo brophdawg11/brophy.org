@@ -7,6 +7,7 @@ import { HomePage } from './home-page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
 import { PlaceholderPage } from './placeholder-page.tsx'
 import { PostsPage } from './posts-page.tsx'
+import { TagPage } from './tag-page.tsx'
 
 export default createController(routes, {
   actions: {
@@ -19,8 +20,8 @@ export default createController(routes, {
     posts(context) {
       return context.render(<PostsPage />)
     },
-    // Issues 08 and 09 replace these. The index links them, and a linked 404
-    // fails the prerender, so published slugs and tags are real HTML until then.
+    // Issue 09 replaces this. The index links published slugs, and a linked 404
+    // fails the prerender, so those URLs stay real HTML until the post page lands.
     post(context) {
       let post = context.params.slug ? getPublishedPost(context.params.slug) : undefined
       if (!post) return context.render(<NotFoundPage />, { status: 404 })
@@ -31,7 +32,7 @@ export default createController(routes, {
       if (!tag || !isPublishedTag(tag)) {
         return context.render(<NotFoundPage />, { status: 404 })
       }
-      return context.render(<PlaceholderPage title={`Posts tagged with ${tag}`} />)
+      return context.render(<TagPage tag={tag} />)
     },
     resume(context) {
       return context.render(<PlaceholderPage title="Resume" />)

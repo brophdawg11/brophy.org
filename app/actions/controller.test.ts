@@ -61,7 +61,7 @@ describe('root controller', () => {
     assert.equal(html.includes('This page is not written yet'), false)
   })
 
-  it('published post and tag URLs are placeholders, and drafts are 404', async () => {
+  it('a published tag lists its posts, and unknown tags and drafts are 404', async () => {
     let post = await router.fetch(
       new URL(routes.post.href({ slug: 'the-power-of-reduce' }), 'http://localhost'),
     )
@@ -75,10 +75,27 @@ describe('root controller', () => {
 
     assert.equal(post.status, 200)
     assert.match(await post.text(), /<h1>The Power of Reduce<\/h1>/)
-    assert.equal(tag.status, 200)
-    assert.match(await tag.text(), /<h1>Posts tagged with vue<\/h1>/)
     assert.equal(draft.status, 404)
     assert.equal(missing.status, 404)
+
+    let vue = await tag.text()
+    assert.equal(tag.status, 200)
+    assert.match(
+      vue,
+      /<h1 class="tag__title">Posts tagged with <span class="tag__tag">vue<\/span><\/h1>/,
+    )
+    assert.match(
+      vue,
+      /Progressively Enhanced Form Validation[\s\S]*Instance-Aware Vuex Modules - Part 3[\s\S]*Instance-Aware Vuex Modules - Part 2[\s\S]*Instance-Aware Vuex Modules - Part 1[\s\S]*Component-Driven Performance Patterns in Vue[\s\S]*A Look Inside Vue/,
+    )
+    assert.equal(vue.includes('Future Proofing'), false)
+    assert.equal(vue.includes('This page is not written yet'), false)
+
+    let unknown = await router.fetch(
+      new URL(routes.tag.href({ tag: 'not-a-tag' }), 'http://localhost'),
+    )
+    assert.equal(unknown.status, 404)
+    assert.match(await unknown.text(), /<h1>Not found<\/h1>/)
   })
 
   it('the resume is still an HTML placeholder', async () => {
