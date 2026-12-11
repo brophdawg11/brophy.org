@@ -37,7 +37,7 @@ jobs:
         run: pnpm build
         env:
           SITE_BASE: /brophy.org
-          SITE_ORIGIN: https://www.brophy.org
+          SITE_ORIGIN: https://brophdawg11.github.io
           NOINDEX: true
 
       - uses: actions/configure-pages@v6

@@ -19,7 +19,7 @@ Preview builds set `NOINDEX=true` and must not load Google Analytics. Production
 - `NOINDEX=true` emits `noindex, nofollow` and omits the analytics snippets.
 - `NOINDEX` unset emits the same gtag snippet as `old/app/root.tsx` (`https://www.googletagmanager.com/gtag/js?id=G-6VHREDE1NE` and the inline config). It does not emit robots noindex.
 - `SITE_ORIGIN` defaults to `https://www.brophy.org`.
-- Image URLs in the meta tags include `SITE_BASE` when it is set, so the preview does not point at `github.io/images/...` without the repo prefix. Canonical and OG URLs stay on `SITE_ORIGIN` (the www site), not on the preview host.
+- Image URLs in the meta tags include `SITE_BASE` when it is set, so the preview does not point at `github.io/images/...` without the repo prefix. Canonical and OG URLs use `SITE_ORIGIN`. The preview workflow sets that to `https://brophdawg11.github.io`. Production keeps `https://www.brophy.org` (issue 12).
 - Tests: homepage canonical and image URL; a post's `og:url`; noindex present and gtag absent when `NOINDEX=true`; gtag present and noindex absent when it is unset.
 - Copy `old/public/images/logo.png` is already in `public/` from issue 04. Do not switch the card image to `twitter-card.jpg`. That file is unused. Do not copy it unless something references it.
 

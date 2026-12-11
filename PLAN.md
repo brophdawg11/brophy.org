@@ -165,7 +165,7 @@ These are decisions, not leftovers. Issues implement them. [Open questions](#ope
 - The visible date is the absolute date already used as the tooltip (`Nov 15, 2017`). `vague-time` would freeze on the day of the prerender.
 - In-app links and canonical paths use a trailing slash, because the prerender writes `path/index.html` and GitHub Pages serves that at `/path/`. A request for `/path` 301s to `/path/`. Tag links already have the slash. Post and OG URLs today do not. Old slashless URLs keep working via that redirect.
 - Canonical host is `https://www.brophy.org`, matching the current OG tags. At switchover, set the Pages custom domain to `www.brophy.org` so the apex redirects to www. Today both hosts return 200.
-- The preview build sets `noindex, nofollow` and does not embed analytics. Canonical and OG URLs still use `https://www.brophy.org`, so a leaked preview URL points search engines at the Fly site.
+- The preview build sets `noindex, nofollow` and does not embed analytics. Canonical, OG, and other absolute URLs use `SITE_ORIGIN`, which the preview workflow sets to `https://brophdawg11.github.io`. The production origin is only the cutover build.
 - Production build embeds the existing GA tag. Preview does not.
 - Footer on the new site says it is built with Remix and hosted on GitHub Pages. The preview is not on Fly, and the page is not a React app.
 - Share-on-Twitter is a normal link. The popup script goes away. The page works without JavaScript.
@@ -242,7 +242,7 @@ Project site for `brophdawg11/brophy.org`: `https://brophdawg11.github.io/brophy
 
 Workflow `.github/workflows/pages.yml`, push to `static` only. Do not deploy on pull requests. There is one Pages site per repo; a PR deploy would replace the preview.
 
-The job installs with pnpm, runs `pnpm build` with `SITE_BASE=/brophy.org`, `SITE_ORIGIN=https://www.brophy.org`, and `NOINDEX=true`, uploads `build/` with `actions/upload-pages-artifact`, and deploys with `actions/deploy-pages`. Permissions: `contents: read`, `pages: write`, `id-token: write`. Concurrency group `pages`, cancel in progress.
+The job installs with pnpm, runs `pnpm build` with `SITE_BASE=/brophy.org`, `SITE_ORIGIN=https://brophdawg11.github.io`, and `NOINDEX=true`, uploads `build/` with `actions/upload-pages-artifact`, and deploys with `actions/deploy-pages`. Permissions: `contents: read`, `pages: write`, `id-token: write`. Concurrency group `pages`, cancel in progress.
 
 CI on pull requests runs `pnpm check`, which builds with an empty base. The preview workflow rebuilds with the prefix. Tests cover both.
 
