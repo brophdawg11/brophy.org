@@ -3,6 +3,8 @@ import { createController } from 'remix/router'
 import { assets } from '../assets.ts'
 import { routes } from '../routes.ts'
 import { HomePage } from './home-page.tsx'
+import { NotFoundPage } from './not-found-page.tsx'
+import { PlaceholderPage } from './placeholder-page.tsx'
 
 export default createController(routes, {
   actions: {
@@ -12,11 +14,16 @@ export default createController(routes, {
     home(context) {
       return context.render(<HomePage />)
     },
-    posts() {
-      return plainNotFound()
+    // Issues 07 and 10 replace these. They are real HTML so the crawl and
+    // frame navigation have a second and third page to fetch.
+    posts(context) {
+      return context.render(<PlaceholderPage title="Blog" />)
     },
-    resume() {
-      return plainNotFound()
+    resume(context) {
+      return context.render(<PlaceholderPage title="Resume" />)
+    },
+    notFound(context) {
+      return context.render(<NotFoundPage />, { status: 404 })
     },
   },
 })

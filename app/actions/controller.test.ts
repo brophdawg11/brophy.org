@@ -24,24 +24,28 @@ describe('root controller', () => {
     assert.match(html, /rel="stylesheet"/)
   })
 
-  it('header destinations that are not built yet are a plain 404', async () => {
+  it('header destinations that are not built yet are HTML placeholders', async () => {
     let posts = await router.fetch(new URL(routes.posts.href(), 'http://localhost'))
     let resume = await router.fetch(new URL(routes.resume.href(), 'http://localhost'))
     let postsBody = await posts.text()
     let resumeBody = await resume.text()
 
-    assert.equal(posts.status, 404)
-    assert.equal(resume.status, 404)
-    assert.match(posts.headers.get('Content-Type') ?? '', /text\/plain/)
-    assert.match(resume.headers.get('Content-Type') ?? '', /text\/plain/)
-    assert.equal(postsBody, 'Not Found')
-    assert.equal(resumeBody, 'Not Found')
+    assert.equal(posts.status, 200)
+    assert.equal(resume.status, 200)
+    assert.match(posts.headers.get('Content-Type') ?? '', /text\/html/)
+    assert.match(resume.headers.get('Content-Type') ?? '', /text\/html/)
+    assert.match(postsBody, /<h1>Blog<\/h1>/)
+    assert.match(resumeBody, /<h1>Resume<\/h1>/)
   })
 
-  it('unknown paths are a plain 404', async () => {
+  it('unknown paths are an HTML 404 in the site shell', async () => {
     let response = await router.fetch(new URL('/missing', 'http://localhost'))
+    let html = await response.text()
+
     assert.equal(response.status, 404)
-    assert.match(response.headers.get('Content-Type') ?? '', /text\/plain/)
-    assert.equal(await response.text(), 'Not Found: /missing')
+    assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
+    assert.match(html, /<h1>Not found<\/h1>/)
+    assert.match(html, /href="\/"/)
+    assert.match(html, /<script type="module"/)
   })
 })
