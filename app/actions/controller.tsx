@@ -5,9 +5,9 @@ import { routes } from '../routes.ts'
 import { getPostPage, isPublishedTag } from '../posts.ts'
 import { HomePage } from './home-page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
-import { PlaceholderPage } from './placeholder-page.tsx'
 import { PostPage } from './post-page.tsx'
 import { PostsPage } from './posts-page.tsx'
+import { ResumePage } from './resume-page.tsx'
 import { TagPage } from './tag-page.tsx'
 
 export default createController(routes, {
@@ -34,7 +34,7 @@ export default createController(routes, {
       return context.render(<TagPage tag={tag} />)
     },
     resume(context) {
-      return context.render(<PlaceholderPage title="Resume" />)
+      return context.render(<ResumePage />)
     },
     notFound(context) {
       return context.render(<NotFoundPage />, { status: 404 })
