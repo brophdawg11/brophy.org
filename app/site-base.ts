@@ -1,0 +1,11 @@
+/**
+ * Empty in dev, CI, and production. The Pages preview sets
+ * `SITE_BASE=/brophy.org` (no trailing slash). Route patterns and public
+ * file URLs both go through this so a click on the preview stays under
+ * the project site's base path.
+ */
+export const siteBase = process.env.SITE_BASE ?? ''
+
+export function withBase(path: `/${string}`): string {
+  return `${siteBase}${path}`
+}
