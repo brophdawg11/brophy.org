@@ -12,7 +12,7 @@ PLAN.md, "GitHub Pages preview". The artifact root is the site root. `SITE_BASE=
 - Trigger: push to `static` only. Not pull requests, not `main`.
 - Permissions `contents: read`, `pages: write`, `id-token: write`.
 - Concurrency group `pages`, cancel in progress.
-- Setup pnpm and Node 24, `pnpm install --frozen-lockfile`, then `pnpm build` with `SITE_BASE=/brophy.org`, `SITE_ORIGIN=https://www.brophy.org`, `NOINDEX=true`.
+- Setup pnpm and Node 24, `pnpm install --frozen-lockfile`, then `pnpm build` with `SITE_BASE=/brophy.org`, `SITE_ORIGIN=https://brophdawg11.github.io`, `NOINDEX=true`. The production origin stays out of this workflow.
 - The document component from issue 04 must emit `<meta name="robots" content="noindex, nofollow">` when `NOINDEX=true`. Issue 11 must not be required for this. No analytics snippet in this build.
 - Upload `build/` (`actions/upload-pages-artifact`) and deploy (`actions/deploy-pages`). The `github-pages` environment URL is the job's page URL.
 - Do not add a `CNAME` file. Actions deploys ignore it, and a custom domain now would point brophy.org at the unfinished preview.
