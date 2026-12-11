@@ -1,20 +1,22 @@
 import type { Handle, RemixNode } from 'remix/component'
-import { css } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 
 import { scriptEntry } from '../assets.ts'
+import { withBase } from '../site-base.ts'
+
+const defaultTitle = 'Matt Brophy | Web Developer'
+const defaultDescription = "Matt Brophy's Personal Website"
 
 export interface DocumentProps {
   children?: RemixNode
   head?: RemixNode
   title?: string
+  description?: string
 }
-
-const DEFAULT_TITLE = readAppDisplayName('brophy.org')
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
-    let { children, head, title = DEFAULT_TITLE } = handle.props
+    let { children, head, title = defaultTitle, description = defaultDescription } = handle.props
     let { href, importMap, preloads } = scriptEntry
 
     return (
@@ -22,9 +24,10 @@ export function Document(handle: Handle<DocumentProps>) {
         <head>
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
-          <meta name="color-scheme" content="light dark" />
-          <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
           <title>{title}</title>
+          <meta name="description" content={description} />
+          <link rel="icon" href={withBase('/favicon.ico')} />
+          <link rel="stylesheet" href={withBase('/site.css')} />
           {head}
           <ImportMap value={importMap} />
           {preloads.map((preloadHref) => (
@@ -32,12 +35,8 @@ export function Document(handle: Handle<DocumentProps>) {
           ))}
           <script type="module" src={href}></script>
         </head>
-        <body mix={css({ margin: 0 })}>{children}</body>
+        <body>{children}</body>
       </html>
     )
   }
-}
-
-function readAppDisplayName(value: string): string {
-  return value.startsWith('%%') ? 'Remix App' : decodeURIComponent(value)
 }
