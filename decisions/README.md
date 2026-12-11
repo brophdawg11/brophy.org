@@ -1,0 +1,9 @@
+# Decisions
+
+Append-only records of choices that are easy to undo in the wrong direction. Copy [`0000-template.md`](0000-template.md). Read one when the change touches that choice. Do not rewrite an accepted record; add a new one and set **Superseded by** on the old one.
+
+| Record | Status |
+| --- | --- |
+| [0001](0001-remix-3-static-site.md) | Accepted. Remix 3 static site. `old/` is reference only. |
+| [0002](0002-agent-gate.md) | Accepted. One `pnpm check` gate. |
+| [0003](0003-keep-the-remix-skill.md) | Accepted. Keep the Remix skill. |

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // server.ts and hmr.ts are entries via package.json scripts. Lefthook is
+  // spawned by scripts/install-lefthook.mjs, not imported.
+  "entry": ["app/router.ts", "app/actions/public/entry.ts", "app/**/*.test.ts"],
+  "project": ["app/**/*.{ts,tsx}", "scripts/**/*.mjs"],
+  "ignoreDependencies": ["lefthook"],
+}
