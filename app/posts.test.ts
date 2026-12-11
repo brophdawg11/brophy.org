@@ -1,0 +1,51 @@
+import * as assert from 'remix/assert'
+import { describe, it } from 'remix/test'
+
+import { getPublishedPosts } from './posts.ts'
+
+const publishedSlugs = [
+  'future-flags',
+  'lazy-loading-routes',
+  'react-routering-remix',
+  'progressively-enhanced-form-validation',
+  'instance-aware-vuex-modules-3',
+  'instance-aware-vuex-modules-2',
+  'instance-aware-vuex-modules-1',
+  'async-loading-patterns-in-vue',
+  'the-power-of-reduce',
+  'a-look-inside-vues-change-detection',
+  'building-a-blog-with-metalsmith',
+  'nested-reactive-forms-in-angular2-continued',
+  'nested-reactive-forms-in-angular2',
+  'beware-hidden-inputs-in-angular-filters',
+  'my-journey-to-metalsmith',
+]
+
+describe('published posts', () => {
+  it('lists the 15 published slugs, newest first, and drops drafts', () => {
+    let posts = getPublishedPosts()
+    assert.deepEqual(
+      posts.map((post) => post.slug),
+      publishedSlugs,
+    )
+    assert.equal(
+      posts.some((post) => post.slug === 'view-model-props' || post.slug === 'vue-microfrontends'),
+      false,
+    )
+  })
+
+  it('keeps a cross-post URL, an excerpt, and the UTC display date', () => {
+    let posts = getPublishedPosts()
+    let future = posts.find((post) => post.slug === 'future-flags')
+    let vue = posts.find((post) => post.slug === 'a-look-inside-vues-change-detection')
+
+    assert.equal(future?.crossPostUrl, 'https://remix.run/blog/future-flags')
+    assert.equal(
+      future?.excerpt,
+      'At Remix, we know first-hand just how painful it can be to go through a major version upgrade. Especially for something as foundational to your application as the framework or router it\'s built on. We want to do our very best to provide you a best-in-class upgrade experience -- let\'s talk about <strong>"Future Flags"</strong>.',
+    )
+    assert.equal(vue?.displayDate, 'Nov 15, 2017')
+    assert.equal(vue?.readingTime, '10 min read')
+    assert.equal(vue?.permalink, '/post/a-look-inside-vues-change-detection/')
+  })
+})
