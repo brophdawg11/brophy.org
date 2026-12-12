@@ -36,7 +36,7 @@ export interface Post {
   postDate: string
   slug: string
   tags: string[]
-  /** Root-absolute permalink, including the trailing slash. Apply `withBase` at the link. */
+  /** Root-absolute permalink, with no trailing slash. Apply `withBase` at the link. */
   permalink: `/${string}`
   excerpt: string
   displayDate: string
@@ -74,14 +74,17 @@ export function isPublishedTag(tag: string): boolean {
 
 /**
  * Prefix root-absolute URLs from markdown so the preview stays under `SITE_BASE`.
- * Post links in the source omit the trailing slash. The route requires one, so add it here.
+ * Page links stay slashless, matching the routes. A trailing slash on one of those
+ * paths is removed so the crawl does not request a URL the router will not serve.
  */
 export function prefixSitePaths(html: string): string {
   return html.replaceAll(/(href|src)="\/(?!\/)([^"]*)"/g, (_match, attr: string, rest: string) => {
     let hashAt = rest.indexOf('#')
     let pathname = hashAt === -1 ? rest : rest.slice(0, hashAt)
     let hash = hashAt === -1 ? '' : rest.slice(hashAt)
-    if (/^post\/[^/]+$/.test(pathname)) pathname = `${pathname}/`
+    if (/^(?:post\/[^/]+|tag\/[^/]+|posts|resume)\/$/.test(pathname)) {
+      pathname = pathname.slice(0, -1)
+    }
     return `${attr}="${siteBase}/${pathname}${hash}"`
   })
 }
@@ -107,7 +110,7 @@ function readPost(filename: string): Post {
     postDate: attributes.postDate,
     slug,
     tags: attributes.tags.split(','),
-    permalink: `/post/${slug}/`,
+    permalink: `/post/${slug}`,
     excerpt: firstParagraph(renderedExcerpt),
     displayDate: displayDate(attributes.postDate),
     readingTime: readingTimeText(body),

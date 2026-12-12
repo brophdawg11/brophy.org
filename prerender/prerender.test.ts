@@ -168,37 +168,47 @@ describe('app prerender', () => {
       /name="og:image" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/images\/logo\.png"/,
     )
     assert.match(index, /src="\/brophy\.org\/[^"]+\.js"/)
-    assert.match(index, /href="\/brophy\.org\/posts\/"/)
-    assert.match(index, /href="\/brophy\.org\/resume\/"/)
+    assert.match(index, /href="\/brophy\.org\/posts"/)
+    assert.match(index, /href="\/brophy\.org\/resume"/)
     assert.match(index, /<!-- rmx:/)
     assert.match(notFound, /<h1>Not found<\/h1>/)
     assert.match(notFound, /href="\/brophy\.org\/"/)
     await fs.stat(path.join(outputDir, '.nojekyll'))
     await fs.stat(path.join(outputDir, 'favicon.ico'))
     await fs.stat(path.join(outputDir, 'images', 'logo.png'))
-    await fs.stat(path.join(outputDir, 'posts', 'index.html'))
-    await fs.stat(path.join(outputDir, 'resume', 'index.html'))
+    let postsHtml = await fs.readFile(path.join(outputDir, 'posts.html'), 'utf8')
+    assert.equal(await fs.readFile(path.join(outputDir, 'posts', 'index.html'), 'utf8'), postsHtml)
+    let resumeHtml = await fs.readFile(path.join(outputDir, 'resume.html'), 'utf8')
+    assert.equal(
+      await fs.readFile(path.join(outputDir, 'resume', 'index.html'), 'utf8'),
+      resumeHtml,
+    )
     await Promise.all(
-      getPublishedPosts().map((post) =>
-        fs.stat(path.join(outputDir, 'post', post.slug, 'index.html')),
-      ),
+      getPublishedPosts().map(async (post) => {
+        let page = await fs.readFile(path.join(outputDir, 'post', `${post.slug}.html`), 'utf8')
+        assert.equal(
+          await fs.readFile(path.join(outputDir, 'post', post.slug, 'index.html'), 'utf8'),
+          page,
+        )
+      }),
     )
     let imagePost = await fs.readFile(
-      path.join(outputDir, 'post', 'beware-hidden-inputs-in-angular-filters', 'index.html'),
+      path.join(outputDir, 'post', 'beware-hidden-inputs-in-angular-filters.html'),
       'utf8',
     )
     assert.match(imagePost, /src="\/brophy\.org\/images\/post\//)
     assert.match(
       imagePost,
-      /name="og:url" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/post\/beware-hidden-inputs-in-angular-filters\/"/,
+      /name="og:url" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/post\/beware-hidden-inputs-in-angular-filters"/,
     )
     let codepen = await fs.readFile(
-      path.join(outputDir, 'post', 'progressively-enhanced-form-validation', 'index.html'),
+      path.join(outputDir, 'post', 'progressively-enhanced-form-validation.html'),
       'utf8',
     )
     assert.match(codepen, /static\.codepen\.io\/assets\/embed\/ei\.js/)
-    await assert.rejects(fs.stat(path.join(outputDir, 'post', 'vue-microfrontends', 'index.html')))
-    await assert.rejects(fs.stat(path.join(outputDir, 'post', 'view-model-props', 'index.html')))
+    await assert.rejects(fs.stat(path.join(outputDir, 'post', 'vue-microfrontends.html')))
+    await assert.rejects(fs.stat(path.join(outputDir, 'post', 'view-model-props.html')))
+    await assert.rejects(fs.stat(path.join(outputDir, '404', 'index.html')))
     await assert.rejects(fs.stat(path.join(outputDir, 'brophy.org')))
   })
 })

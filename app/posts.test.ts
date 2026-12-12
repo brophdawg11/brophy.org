@@ -66,7 +66,7 @@ describe('published posts', () => {
     )
     assert.equal(vue?.displayDate, 'Nov 15, 2017')
     assert.equal(vue?.readingTime, '10 min read')
-    assert.equal(vue?.permalink, '/post/a-look-inside-vues-change-detection/')
+    assert.equal(vue?.permalink, '/post/a-look-inside-vues-change-detection')
   })
 
   it('lists every tag on a published post and leaves the draft-only tag out', () => {
@@ -95,14 +95,18 @@ describe('published posts', () => {
     assert.equal(unknown.includes('token'), false)
   })
 
-  it('adds the trailing slash on root-absolute post links from the markdown', () => {
+  it('keeps root-absolute post links slashless and prefixes the site base', () => {
     assert.equal(
       prefixSitePaths('<a href="/post/instance-aware-vuex-modules-2">part 2</a>'),
-      '<a href="/post/instance-aware-vuex-modules-2/">part 2</a>',
+      '<a href="/post/instance-aware-vuex-modules-2">part 2</a>',
+    )
+    assert.equal(
+      prefixSitePaths('<a href="/post/instance-aware-vuex-modules-2/">part 2</a>'),
+      '<a href="/post/instance-aware-vuex-modules-2">part 2</a>',
     )
     assert.equal(
       prefixSitePaths('<a href="/post/async-loading-patterns-in-vue#dynamic-vuex-modules">x</a>'),
-      '<a href="/post/async-loading-patterns-in-vue/#dynamic-vuex-modules">x</a>',
+      '<a href="/post/async-loading-patterns-in-vue#dynamic-vuex-modules">x</a>',
     )
     assert.equal(
       prefixSitePaths('<img src="/images/post/example.png">'),

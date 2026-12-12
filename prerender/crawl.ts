@@ -78,7 +78,7 @@ export async function* crawl<T extends RequestContext<any, any>>(
 
         results.push({
           pathname,
-          filepath: pathname.replace(/\/?$/, '/index.html'),
+          filepath: htmlFilepath(pathname),
           response: createStaticRedirectResponse(location),
         })
 
@@ -99,7 +99,7 @@ export async function* crawl<T extends RequestContext<any, any>>(
         let cloned = response.clone()
         results.push({
           pathname,
-          filepath: pathname.replace(/\/?$/, '/index.html'),
+          filepath: htmlFilepath(pathname),
           response,
         })
 
@@ -121,6 +121,12 @@ export async function* crawl<T extends RequestContext<any, any>>(
       bump()
     }
   }
+}
+
+/** `/` stays `index.html`. A slashless page is `posts.html`, which Pages serves at `/posts`. */
+function htmlFilepath(pathname: string): string {
+  if (pathname.endsWith('/')) return pathname.replace(/\/?$/, '/index.html')
+  return `${pathname}.html`
 }
 
 function isRedirect(response: Response): boolean {

@@ -15,8 +15,8 @@ describe('root controller', () => {
     assert.match(html, /<title>Matt Brophy \| Web Developer<\/title>/)
     assert.match(html, /name="description" content="Matt Brophy(?:'|&#39;)s Personal Website"/)
     assert.match(html, /Matt Brophy Logo/)
-    assert.match(html, /href="\/posts\/"/)
-    assert.match(html, /href="\/resume\/"/)
+    assert.match(html, /href="\/posts"/)
+    assert.match(html, /href="\/resume"/)
     assert.match(html, /built with/)
     assert.match(html, /GitHub Pages/)
     assert.match(html, /target="_blank" rel="noopener noreferrer"/)
@@ -54,7 +54,7 @@ describe('root controller', () => {
     }
   })
 
-  it('GET /posts/ lists published posts and leaves drafts out', async () => {
+  it('GET /posts lists published posts and leaves drafts out', async () => {
     let response = await router.fetch(new URL(routes.posts.href(), 'http://localhost'))
     let html = await response.text()
 
@@ -64,8 +64,8 @@ describe('root controller', () => {
     assert.match(html, /Future Proofing Your Remix App \(Remix Blog\) ↗️/)
     assert.match(html, /href="https:\/\/remix\.run\/blog\/future-flags"/)
     assert.match(html, /target="_blank" rel="noopener noreferrer"/)
-    assert.match(html, /href="\/post\/the-power-of-reduce\/"/)
-    assert.match(html, /href="\/tag\/vue\/"/)
+    assert.match(html, /href="\/post\/the-power-of-reduce"/)
+    assert.match(html, /href="\/tag\/vue"/)
     assert.match(html, /Nov 15, 2017/)
     assert.match(html, /10 min read/)
     assert.equal(html.includes('Using ViewModels'), false)
@@ -90,19 +90,19 @@ describe('root controller', () => {
     assert.match(article, /<title>The Power of Reduce<\/title>/)
     assert.match(
       article,
-      /name="og:url" content="https:\/\/www\.brophy\.org\/post\/the-power-of-reduce\/"/,
+      /name="og:url" content="https:\/\/www\.brophy\.org\/post\/the-power-of-reduce"/,
     )
     assert.match(
       article,
-      /name="twitter:url" content="https:\/\/www\.brophy\.org\/post\/the-power-of-reduce\/"/,
+      /name="twitter:url" content="https:\/\/www\.brophy\.org\/post\/the-power-of-reduce"/,
     )
     assert.equal(article.includes('og:description'), false)
     assert.match(article, /<h1 class="c-post__title">The Power of Reduce<\/h1>/)
     assert.match(article, /class="language-js"/)
     assert.match(article, /class="token keyword"/)
     assert.match(article, /8 min read/)
-    assert.match(article, /href="\/post\/async-loading-patterns-in-vue\/"/)
-    assert.match(article, /href="\/post\/a-look-inside-vues-change-detection\/"/)
+    assert.match(article, /href="\/post\/async-loading-patterns-in-vue"/)
+    assert.match(article, /href="\/post\/a-look-inside-vues-change-detection"/)
     assert.match(article, /twitter\.com\/share\?text=/)
     assert.equal(draft.status, 404)
     assert.match(await draft.text(), /<h1>Not found<\/h1>/)
@@ -174,7 +174,7 @@ describe('root controller', () => {
     assert.match(body, /href="mailto:matt@brophy\.org"/)
     assert.match(body, /href="\/"/)
     assert.match(body, /href="https:\/\/github\.com\/brophdawg11"/)
-    assert.match(body, /rel="canonical" href="https:\/\/www\.brophy\.org\/resume\/"/)
+    assert.match(body, /rel="canonical" href="https:\/\/www\.brophy\.org\/resume"/)
   })
 
   it('unknown paths are an HTML 404 in the site shell', async () => {

@@ -21,7 +21,7 @@ export interface DocumentProps {
   head?: RemixNode
   title?: string
   description?: string
-  /** Site path, including the trailing slash. Home is `/`. */
+  /** Site path with no trailing slash. Home is `/`. */
   canonicalPath?: string
   /** Set on a post. Adds the social title and URL tags. Does not add og:description. */
   socialTitle?: string
