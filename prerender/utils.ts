@@ -45,6 +45,14 @@ export async function writeResult(
     // Update script references for static HTML hosting.
     let updated = rewriteExtensionsToJs(html)
     await fs.writeFile(outputPath, updated, 'utf-8')
+    // Pages serves foo.html at /foo and 404s /foo/ unless foo/index.html also exists.
+    // Production returns 200 for both, with no redirect. Writing the same HTML at both
+    // paths keeps /foo a 200 from foo.html (the file wins over the directory) and /foo/ a 200.
+    let slashCopy = slashIndexCopy(outputPath)
+    if (slashCopy) {
+      await fs.mkdir(path.dirname(slashCopy), { recursive: true })
+      await fs.writeFile(slashCopy, updated, 'utf-8')
+    }
   } else if (SCRIPT_FILE_EXT.test(decodedFilepath)) {
     let content = await response.text()
     // Write all script files to disk as JS files
@@ -54,6 +62,13 @@ export async function writeResult(
   }
 
   console.log(`Crawled ${pathname} -> ./${path.relative(process.cwd(), outputPath)}`)
+}
+
+function slashIndexCopy(outputPath: string): string | undefined {
+  if (!outputPath.endsWith('.html')) return undefined
+  let base = path.basename(outputPath)
+  if (base === 'index.html' || base === '404.html') return undefined
+  return path.join(outputPath.slice(0, -'.html'.length), 'index.html')
 }
 
 function rewriteExtensionsToJs(html: string): string {

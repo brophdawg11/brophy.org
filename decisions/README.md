@@ -7,5 +7,6 @@ Append-only records of choices that are easy to undo in the wrong direction. Cop
 | [0001](0001-remix-3-static-site.md) | Accepted. Remix 3 static site. `old/` is reference only. |
 | [0002](0002-agent-gate.md) | Accepted. One `pnpm check` gate. |
 | [0003](0003-keep-the-remix-skill.md) | Accepted. Keep the Remix skill. |
-| [0004](0004-vendored-prerender.md) | Accepted. Vendored prerender writes `build/`. |
+| [0004](0004-vendored-prerender.md) | Accepted. Vendored prerender writes `build/`. The `path/index.html` filepath is superseded by 0006. |
 | [0005](0005-crawl-ignores-robots-meta.md) | Accepted. The prerender crawl ignores robots meta. |
+| [0006](0006-slashless-pages.md) | Accepted. Page URLs have no trailing slash. |

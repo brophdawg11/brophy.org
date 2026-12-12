@@ -13,7 +13,7 @@ export function ResumePage() {
     <Document
       title="Matt Brophy's Resume"
       description="Matt Brophy's Resume"
-      canonicalPath="/resume/"
+      canonicalPath="/resume"
     >
       <Shell>
         <div class="content-centered">

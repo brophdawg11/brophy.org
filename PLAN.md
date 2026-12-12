@@ -163,7 +163,7 @@ These are decisions, not leftovers. Issues implement them. [Open questions](#ope
 - Draft files stay in `posts/` and are not published. Nothing links to them, and the crawl will not emit them. The live site returns 200 for a known draft URL; the new site 404s. A public draft URL is not a draft.
 - A tag page exists only for tags on published posts. Other `/tag/:tag` URLs 404. The live site returns 200 and an empty list for any string.
 - The visible date is the absolute date already used as the tooltip (`Nov 15, 2017`). `vague-time` would freeze on the day of the prerender.
-- In-app links and canonical paths use a trailing slash, because the prerender writes `path/index.html` and GitHub Pages serves that at `/path/`. A request for `/path` 301s to `/path/`. Tag links already have the slash. Post and OG URLs today do not. Old slashless URLs keep working via that redirect.
+- In-app links and canonical paths have no trailing slash (`/posts`, `/post/<slug>`, `/tag/<tag>`, `/resume`). The homepage is the site root. The prerender writes `path.html`, which GitHub Pages serves at `/path` with 200. The same HTML is also written to `path/index.html` so `/path/` is 200 with no redirect, matching production. `https://www.brophy.org/post/the-power-of-reduce` and the slashed URL both return 200 and no `Location`.
 - Canonical host is `https://www.brophy.org`, matching the current OG tags. At switchover, set the Pages custom domain to `www.brophy.org` so the apex redirects to www. Today both hosts return 200.
 - The preview build sets `noindex, nofollow` and does not embed analytics. Canonical, OG, and other absolute URLs use `SITE_ORIGIN`, which the preview workflow sets to `https://brophdawg11.github.io`. The production origin is only the cutover build.
 - Production build embeds the existing GA tag. Preview does not.
@@ -209,7 +209,7 @@ The docs site does not use a published prerender API. `docs/site/scripts/prerend
 
 - Seeds `/` (or an explicit list), spiders by default, concurrency 16.
 - Calls `router.fetch(new Request('http://localhost' + pathname))`.
-- HTML responses are recorded at `pathname` with filepath `pathname` forced to `.../index.html` (`/posts` and `/posts/` both become `/posts/index.html`). `/` becomes `/index.html`.
+- HTML responses are recorded at `pathname`. `/` becomes `/index.html`. A pathname that already ends in `/` becomes `.../index.html`. A slashless page becomes `pathname.html` (`/posts` → `/posts.html`), and the same HTML is copied to `pathname/index.html`.
 - Non-HTML responses (scripts, CSS, images) keep the URL path as the filepath.
 - Redirect statuses become a small HTML page with `meta http-equiv="refresh"` and `rel="canonical"`. Internal `Location`s are enqueued. We have no redirects to emit. Keep the behavior in the vendored crawler.
 - The crawler throws on any other non-OK response, which fails the prerender. That is what we want for a broken internal link.
@@ -229,7 +229,7 @@ Our script:
 - Seeds the crawl at `${SITE_BASE}/` and spiders. New pages get picked up because the shell links to them. No hand-maintained path list.
 - Writes `.nojekyll` at the output root. GitHub Pages runs Jekyll otherwise, and Jekyll ignores paths that start with `_`. The docs site uses an `_assets` directory; we should not need one, and `.nojekyll` is still required.
 - Fetches one unknown URL outside the crawl, because a 404 would fail `crawl()`. Writes that HTML to `build/404.html`. GitHub Pages only treats a root file of that name as the site 404. `404/index.html` does not count. The response status during prerender can be 404; the file is what Pages serves, with its own 404 status.
-- Strips `SITE_BASE` off output paths. The preview router generates `/brophy.org/posts/`, and the crawl would otherwise write `build/brophy.org/posts/index.html`. Pages already mounts the artifact at `/brophy.org/`, so the file must be `build/posts/index.html` while the HTML still says `href="/brophy.org/posts/"`. An empty `SITE_BASE` writes the same paths and leaves hrefs at `/posts/`.
+- Strips `SITE_BASE` off output paths. The preview router generates `/brophy.org/posts`, and the crawl would otherwise write `build/brophy.org/posts.html`. Pages already mounts the artifact at `/brophy.org/`, so the file must be `build/posts.html` while the HTML still says `href="/brophy.org/posts"`. An empty `SITE_BASE` writes the same paths and leaves hrefs at `/posts`.
 - Prefixes root-absolute URLs that come from markdown (`/images/...`, `/post/...`) with `SITE_BASE` in the rendered HTML. Do not rewrite the markdown files.
 
 `pnpm build` is this script. It closes the asset server when it finishes (`onFinally` in the docs script).
@@ -281,12 +281,12 @@ Production dependencies are proposed under `## New dependencies` and wait for Ma
 Checked against `https://www.brophy.org` on 2026-12-11. An implementation PR that finishes a row should say so.
 
 - [ ] `/` matches the live homepage: centered column, circle header, logo, heading, both blurbs, circle footer, credit lines, copyright. Footer wording follows the defaults above.
-- [ ] `/posts/` lists the 15 published posts, newest first, with excerpt, absolute date, reading time, and tag links. Cross-posts show the external title link and the arrow, and omit reading time.
-- [ ] Each published `/post/:slug/` renders the markdown, highlighted code, local images, CodePen embeds, previous/next, and the share and discuss links.
+- [ ] `/posts` lists the 15 published posts, newest first, with excerpt, absolute date, reading time, and tag links. Cross-posts show the external title link and the arrow, and omit reading time.
+- [ ] Each published `/post/:slug` renders the markdown, highlighted code, local images, CodePen embeds, previous/next, and the share and discuss links.
 - [ ] The three cross-post slugs still render their (mostly empty) local page.
-- [ ] `/tag/:tag/` for every tag on a published post, with the heading and the filtered list.
-- [ ] `/resume/` matches the live resume, including the headshot and markdown in the job entries.
-- [ ] Head tags listed in [Document head](#document-head), with trailing-slash canonical paths and `SITE_ORIGIN`.
+- [ ] `/tag/:tag` for every tag on a published post, with the heading and the filtered list.
+- [ ] `/resume` matches the live resume, including the headshot and markdown in the job entries.
+- [ ] Head tags listed in [Document head](#document-head), with slashless canonical paths and `SITE_ORIGIN`.
 - [ ] `/favicon.ico` and the image files resolve under the preview base path.
 - [ ] Unknown URLs and missing post slugs serve the HTML 404.
 - [ ] `/playground` and `/playground/autocomplete` 404.

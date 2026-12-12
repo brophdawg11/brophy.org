@@ -23,7 +23,7 @@ export function PostMeta(handle: Handle<{ post: Post }>) {
         )}
         {post.tags.map((tag) => (
           <span key={tag} class="post-meta__link">
-            <a href={withBase(`/tag/${tag}/`)} title={tag}>
+            <a href={withBase(`/tag/${tag}`)} title={tag}>
               {tag}
             </a>
           </span>
