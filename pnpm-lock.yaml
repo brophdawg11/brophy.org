@@ -196,7 +196,7 @@ importers:
         version: 3.4.0(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)
     devDependencies:
       '@types/node':
-        specifier: latest
+        specifier: ^26
         version: 26.6.12
       knip:
         specifier: ^6.55.0
