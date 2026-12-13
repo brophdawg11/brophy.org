@@ -6,6 +6,8 @@ Use idiomatic Remix 3. This is the `remix` package, not React, React Router, or 
 
 Simpler is better. When choosing between approaches, prefer the one with less code, tooling, and config, and remove machinery that isn't pulling its weight.
 
+Inline a one-off `css()` call at the element that uses it. Extract that mixin into a variable only when more than one element uses it.
+
 Do not port JSX React components, hooks, loaders, actions, or route modules from `old/`. `old/` is a side-by-side reference for content and appearance. Rethink each page with the Remix 3 router (`app/routes.ts`, `app/router.ts`, controllers in `app/actions/`), Remix components, built-in modules, and web platform APIs.
 
 Read `node_modules/remix/INDEX.md` before using an unfamiliar API. Do not import from `old/`.

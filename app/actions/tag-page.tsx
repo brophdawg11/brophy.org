@@ -6,14 +6,6 @@ import { Document } from './document.tsx'
 import { PostList } from './post-list.tsx'
 import { Shell } from './shell.tsx'
 
-const title = css({
-  marginBottom: '2em',
-  fontSize: '1.5em',
-  textAlign: 'center',
-})
-
-const tagName = css({ color: 'var(--orange)' })
-
 export function TagPage(handle: Handle<{ tag: string }>) {
   return () => {
     let tag = handle.props.tag
@@ -23,9 +15,12 @@ export function TagPage(handle: Handle<{ tag: string }>) {
       <Document canonicalPath={`/tag/${tag}`} markdown>
         <Shell>
           <div>
-            <h1 class="tag__title" mix={title}>
+            <h1
+              class="tag__title"
+              mix={css({ marginBottom: '2em', fontSize: '1.5em', textAlign: 'center' })}
+            >
               Posts tagged with{' '}
-              <span class="tag__tag" mix={tagName}>
+              <span class="tag__tag" mix={css({ color: 'var(--orange)' })}>
                 {tag}
               </span>
             </h1>

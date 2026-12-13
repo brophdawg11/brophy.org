@@ -8,35 +8,6 @@ import { Document } from './document.tsx'
 import { PostMeta } from './post-meta.tsx'
 import { Shell } from './shell.tsx'
 
-const title = css({ marginBottom: '10px' })
-
-const meta = css({
-  fontSize: '0.9em',
-  fontStyle: 'italic',
-  marginBottom: 'var(--content-padding)',
-})
-
-const shareBlock = css({
-  textAlign: 'right',
-  marginBottom: 'var(--content-padding)',
-})
-
-const shareLead = css({ paddingBottom: 'calc(var(--content-padding) / 3)' })
-
-const nav = css({ display: 'flex' })
-
-const navPrevious = css({
-  flexGrow: 1,
-  paddingRight: '10px',
-  textAlign: 'left',
-})
-
-const navNext = css({
-  flexGrow: 1,
-  paddingLeft: '10px',
-  textAlign: 'right',
-})
-
 const navArrow = css({
   '&:hover': { textDecoration: 'none' },
 })
@@ -64,10 +35,16 @@ export function PostPage(handle: Handle<{ slug: string }>) {
         <Shell>
           <article>
             <header>
-              <h1 class="c-post__title" mix={title}>
+              <h1 class="c-post__title" mix={css({ marginBottom: '10px' })}>
                 {post.title}
               </h1>
-              <div mix={meta}>
+              <div
+                mix={css({
+                  fontSize: '0.9em',
+                  fontStyle: 'italic',
+                  marginBottom: 'var(--content-padding)',
+                })}
+              >
                 <PostMeta post={post} />
               </div>
             </header>
@@ -76,8 +53,15 @@ export function PostPage(handle: Handle<{ slug: string }>) {
               innerHTML={unsafeHTML(prefixSitePaths(post.html))}
             />
             <footer>
-              <div mix={shareBlock}>
-                <p mix={shareLead}>Enjoy this post?</p>
+              <div
+                mix={css({
+                  textAlign: 'right',
+                  marginBottom: 'var(--content-padding)',
+                })}
+              >
+                <p mix={css({ paddingBottom: 'calc(var(--content-padding) / 3)' })}>
+                  Enjoy this post?
+                </p>
                 <a href={share} target="_blank" rel="noopener noreferrer">
                   Share on Twitter
                 </a>
@@ -101,9 +85,12 @@ function PostNav(handle: Handle<{ previous?: Post; next?: Post }>) {
     if (!previous && !next) return null
 
     return (
-      <div mix={nav}>
+      <div mix={css({ display: 'flex' })}>
         {previous ? (
-          <div class="c-post-nav__link--previous" mix={navPrevious}>
+          <div
+            class="c-post-nav__link--previous"
+            mix={css({ flexGrow: 1, paddingRight: '10px', textAlign: 'left' })}
+          >
             <a mix={navArrow} href={withBase(previous.permalink)} title={previous.title}>
               ⏪
             </a>
@@ -114,7 +101,10 @@ function PostNav(handle: Handle<{ previous?: Post; next?: Post }>) {
           </div>
         ) : null}
         {next ? (
-          <div class="c-post-nav__link--next" mix={navNext}>
+          <div
+            class="c-post-nav__link--next"
+            mix={css({ flexGrow: 1, paddingLeft: '10px', textAlign: 'right' })}
+          >
             <a href={withBase(next.permalink)} title={next.title}>
               {next.title}
             </a>
