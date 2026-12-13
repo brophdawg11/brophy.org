@@ -19,7 +19,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "engines": {
-    "node": ">=24.3.0",
+    "node": ">=26.15.0",
     "pnpm": "12.29.0",
     "bun": ">=1.4.3"
   },
@@ -29,7 +29,7 @@
     "remix": "^3.4.0"
   },
   "devDependencies": {
-    "@types/node": "latest",
+    "@types/node": "^26",
     "knip": "^6.55.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.94.0",

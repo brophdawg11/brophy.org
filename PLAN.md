@@ -256,13 +256,13 @@ Mirror `brophdawg11/photos`, flattened to one package. Drop the Python engine, u
 
 | Piece | This repo |
 | --- | --- |
-| Package manager | pnpm `12.29.0`, `packageManager` field, `engines.node` `>=24.3.0` (Remix 3.3's floor, same as photos). `scripts/ensure-pnpm.mjs` as `preinstall`. |
+| Package manager | pnpm `12.29.0`, `packageManager` field, `engines.node` `>=26.15.0`. `.node-version` is `26.15.0`. `scripts/ensure-pnpm.mjs` as `preinstall`. |
 | `pnpm check` | `format:check`, then lint (`oxlint --type-aware --deny-warnings --format=agent` and `knip`), then `tsc --noEmit`, then `remix test`, then `pnpm build`. |
 | Gates | CI (`.github/workflows/ci.yml`, status check `CI / check`) is the required merge gate and runs `pnpm check`. `.githooks/pre-commit` checks staged files with oxfmt and oxlint and does not auto-fix. `.githooks/pre-push` runs `pnpm check`. `prepare` points `core.hooksPath` at `.githooks` only when it is unset. Cursor hooks in `.cursor/hooks.json` format a file after an agent edit and run `pnpm check` when the agent stops. |
 | Oxlint | Categories correctness, suspicious, and perf. `app/**/*.ts(x)` except tests: `max-lines` 500, `complexity` 15. No photo-specific `no-restricted-imports`. |
 | Oxfmt | No semicolons, single quotes, width 100. Ignore `**/*.md`. |
 | TypeScript | `strict`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `jsx` `react-jsx`, `jsxImportSource` `remix/component`. Exclude `old/` and `build/`. |
-| CI | `.github/workflows/ci.yml` on push and pull_request. Node 24, pnpm cache, `pnpm install --frozen-lockfile`, `pnpm check`. No Python. |
+| CI | `.github/workflows/ci.yml` on push and pull_request. Node from `.node-version`, pnpm cache, `pnpm install --frozen-lockfile`, `pnpm check`. No Python. |
 | `AGENTS.md` | Photos' dependency, test, PR, and review rules, plus the standing Remix 3 rule. UI screenshots: 1–2 desktop shots with a one-line caption, GitHub-hosted or a cursor.com artifact URL, not committed. No phone shots. No shots when the PR has no new UI. |
 | Decisions | `decisions/` append-only, copy `0000-template.md`. Seed 0001 Remix 3 static site, 0002 the agent gate, 0003 keep the Remix skill. Later issues add a record when they choose something (prerender and the base path). |
 | Skill | `.agents/skills/remix/SKILL.md`, copied from `remix-run/remix` `.agents/skills/remix/SKILL.md`. Photos keeps it at `ui/.agents/skills/remix/SKILL.md` because that app lives in `ui/`. The photos eval (decision 0040, 2026-12-09) is why we keep the file. Do not re-run that eval. The installed `node_modules/remix/INDEX.md` still wins when they disagree. |

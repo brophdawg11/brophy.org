@@ -22,6 +22,10 @@ Do not replace this with `remix/spa`. That router runs in the browser and does n
 - Do not add a production dependency on your own. Propose it in the PR under `## New dependencies`, with the reason and the alternatives considered, and wait for Matt's approval.
 - Dev-only tooling dependencies are allowed when they stay out of production, and they still need to be called out in the PR description.
 
+## Release age
+
+`minimumReleaseAge` is 10080 minutes (7 days). Do not add a manual bypass without Matt's explicit confirmation. That includes `minimumReleaseAgeExclude`, lowering or overriding `minimumReleaseAge`, `minimumReleaseAgeIgnoreMissingTime`, `--config.minimum-release-age=0`, environment overrides, and anything similar. If the 7-day minimum blocks an install or update, stop and report the blocked packages, versions, and ages. Do not work around it. Do not merge a workaround.
+
 ## Decisions
 
 Read [`decisions/`](decisions/README.md) only when changing a decision.
