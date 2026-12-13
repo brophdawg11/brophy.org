@@ -3,73 +3,6 @@ import type { Handle, RemixNode } from 'remix/component'
 
 import { routes } from '../routes.ts'
 
-const pageWrap = css({
-  display: 'flex',
-  flexDirection: 'column',
-  minHeight: '100vh',
-  padding: '0 var(--content-padding)',
-})
-
-const header = css(chrome('var(--content-padding) 0 calc(2 * var(--content-padding))', false))
-const homeHeader = css(chrome('var(--content-padding) 0 calc(2 * var(--content-padding))', true))
-const footer = css(chrome('calc(2 * var(--content-padding)) 0 var(--content-padding)', false))
-const homeFooter = css(chrome('calc(2 * var(--content-padding)) 0 var(--content-padding)', true))
-const content = css(column(false))
-const homeContent = css(column(true))
-
-const circleNav = css({
-  textAlign: 'center',
-  color: 'var(--orange)',
-})
-
-const footerNav = css({
-  textAlign: 'center',
-  color: 'var(--orange)',
-  marginBottom: 'calc(6 * var(--base-link-unit))',
-})
-
-const circleAnchor = css({
-  position: 'relative',
-  display: 'inline-block',
-  margin: '0 var(--base-link-unit)',
-  backgroundColor: 'var(--offwhite)',
-  border: '2px solid var(--orange)',
-  borderRadius: '50%',
-  transition: 'all var(--transition-duration)',
-  padding: 'calc(2 * var(--base-link-unit)) calc(1.5 * var(--base-link-unit))',
-  textDecoration: 'none',
-  fontFamily: 'var(--sans-serif)',
-  '&:first-child': { marginLeft: 0 },
-  '&:last-child': { marginRight: 0 },
-  '& .fa': { fontSize: 'calc(3 * var(--base-link-unit))' },
-  '&:link, &:active, &:visited, &:hover': {
-    color: 'inherit',
-    textDecoration: 'none',
-  },
-  '&:hover, &:focus': {
-    backgroundColor: 'var(--orange)',
-    color: 'var(--offwhite)',
-  },
-})
-
-const circleLabel = css({
-  display: 'none',
-  '@media screen and (min-width: 1024px)': {
-    display: 'block',
-    color: 'var(--orange)',
-    opacity: 0,
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    marginBottom: 'calc(-4 * var(--base-link-unit))',
-    textAlign: 'center',
-    transition: 'opacity var(--transition-duration)',
-    fontSize: '0.8em',
-    ':where(a:hover) &, :where(a:focus) &': { opacity: 1 },
-  },
-})
-
 const footerLine = css({
   lineHeight: '1.5em',
   padding: '0.25em',
@@ -81,19 +14,36 @@ export function Shell(handle: Handle<{ children?: RemixNode; homepage?: boolean 
     let year = new Date().getFullYear()
 
     return (
-      <div mix={pageWrap}>
-        <header mix={homepage ? homeHeader : header}>
-          <nav mix={circleNav}>
+      <div
+        mix={css({
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100vh',
+          padding: '0 var(--content-padding)',
+        })}
+      >
+        <header
+          mix={css(chrome('var(--content-padding) 0 calc(2 * var(--content-padding))', homepage))}
+        >
+          <nav mix={css({ textAlign: 'center', color: 'var(--orange)' })}>
             <CircleAnchor href={routes.home.href()} icon="home" title="Home" />
             <CircleAnchor href={routes.posts.href()} icon="chat" title="Blog" />
             <CircleAnchor href={routes.resume.href()} icon="doc-text-inv" title="Resume" />
           </nav>
         </header>
 
-        <div mix={homepage ? homeContent : content}>{children}</div>
+        <div mix={css(column(homepage))}>{children}</div>
 
-        <footer mix={homepage ? homeFooter : footer}>
-          <nav mix={footerNav}>
+        <footer
+          mix={css(chrome('calc(2 * var(--content-padding)) 0 var(--content-padding)', homepage))}
+        >
+          <nav
+            mix={css({
+              textAlign: 'center',
+              color: 'var(--orange)',
+              marginBottom: 'calc(6 * var(--base-link-unit))',
+            })}
+          >
             <CircleAnchor
               href="https://www.github.com/brophdawg11"
               icon="github-circled"
@@ -146,14 +96,56 @@ function CircleAnchor(
 
     return (
       <a
-        mix={circleAnchor}
+        mix={css({
+          position: 'relative',
+          display: 'inline-block',
+          margin: '0 var(--base-link-unit)',
+          backgroundColor: 'var(--offwhite)',
+          border: '2px solid var(--orange)',
+          borderRadius: '50%',
+          transition: 'all var(--transition-duration)',
+          padding: 'calc(2 * var(--base-link-unit)) calc(1.5 * var(--base-link-unit))',
+          textDecoration: 'none',
+          fontFamily: 'var(--sans-serif)',
+          '&:first-child': { marginLeft: 0 },
+          '&:last-child': { marginRight: 0 },
+          '& .fa': { fontSize: 'calc(3 * var(--base-link-unit))' },
+          '&:link, &:active, &:visited, &:hover': {
+            color: 'inherit',
+            textDecoration: 'none',
+          },
+          '&:hover, &:focus': {
+            backgroundColor: 'var(--orange)',
+            color: 'var(--offwhite)',
+          },
+        })}
         href={href}
         title={title}
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
       >
         <span class={`fa fa-${icon}`} />
-        <span mix={circleLabel}>{title}</span>
+        <span
+          mix={css({
+            display: 'none',
+            '@media screen and (min-width: 1024px)': {
+              display: 'block',
+              color: 'var(--orange)',
+              opacity: 0,
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              width: '100%',
+              marginBottom: 'calc(-4 * var(--base-link-unit))',
+              textAlign: 'center',
+              transition: 'opacity var(--transition-duration)',
+              fontSize: '0.8em',
+              ':where(a:hover) &, :where(a:focus) &': { opacity: 1 },
+            },
+          })}
+        >
+          {title}
+        </span>
       </a>
     )
   }

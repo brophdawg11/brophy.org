@@ -4,39 +4,19 @@ import { imageHref } from '../images.ts'
 import { Document } from './document.tsx'
 import { Shell } from './shell.tsx'
 
-const homeBlock = css({
-  textAlign: 'center',
-  paddingTop: '1.5em',
-})
-
-const logo = css({
-  width: '75px',
-  paddingBottom: '1em',
-})
-
 const description = css({
   padding: '1em',
   lineHeight: '1.5em',
-})
-
-const dash = css({
-  display: 'inline',
-  '@media all and (min-width: 500px)': { display: 'none' },
-})
-
-const lineBreak = css({
-  display: 'none',
-  '@media all and (min-width: 500px)': { display: 'block' },
 })
 
 export function HomePage() {
   return () => (
     <Document canonicalPath="/">
       <Shell homepage>
-        <div mix={homeBlock}>
+        <div mix={css({ textAlign: 'center', paddingTop: '1.5em' })}>
           <img
             src={imageHref('/images/logo.png')}
-            mix={logo}
+            mix={css({ width: '75px', paddingBottom: '1em' })}
             alt="Matt Brophy Logo"
             width="75"
             height="101"
@@ -56,8 +36,20 @@ export function HomePage() {
           </p>
           <p mix={description}>
             <span>enjoys sports, beer, coffee, and coding</span>
-            <span mix={dash}>&mdash;</span>
-            <br mix={lineBreak} />
+            <span
+              mix={css({
+                display: 'inline',
+                '@media all and (min-width: 500px)': { display: 'none' },
+              })}
+            >
+              &mdash;
+            </span>
+            <br
+              mix={css({
+                display: 'none',
+                '@media all and (min-width: 500px)': { display: 'block' },
+              })}
+            />
             <span>order of preference depends on day and time</span>
           </p>
         </div>

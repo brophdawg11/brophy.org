@@ -6,31 +6,15 @@ import { prefixSitePaths, type Post } from '../posts.ts'
 import { withBase } from '../site-base.ts'
 import { PostMeta } from './post-meta.tsx'
 
-const list = css({
-  listStyle: 'none',
-  paddingBottom: 'var(--content-padding)',
-})
-
-const item = css({ paddingBottom: 'var(--content-padding)' })
-
-const title = css({ marginBottom: '0.25em' })
-
-const excerpt = css({
-  paddingBottom: '1em',
-  lineHeight: '1.5em',
-})
-
-const meta = css({ textAlign: 'right' })
-
 export function PostList(handle: Handle<{ posts: Post[] }>) {
   return () => (
     <div>
-      <ul mix={list}>
+      <ul mix={css({ listStyle: 'none', paddingBottom: 'var(--content-padding)' })}>
         {handle.props.posts.map((post) => {
           let external = post.crossPostUrl != null
           return (
-            <li key={post.permalink} mix={item}>
-              <h2 mix={title}>
+            <li key={post.permalink} mix={css({ paddingBottom: 'var(--content-padding)' })}>
+              <h2 mix={css({ marginBottom: '0.25em' })}>
                 <a
                   href={external ? post.crossPostUrl : withBase(post.permalink)}
                   title={post.title}
@@ -43,10 +27,10 @@ export function PostList(handle: Handle<{ posts: Post[] }>) {
               </h2>
               <p
                 class="u-post-styles"
-                mix={excerpt}
+                mix={css({ paddingBottom: '1em', lineHeight: '1.5em' })}
                 innerHTML={unsafeHTML(prefixSitePaths(post.excerpt))}
               />
-              <div mix={meta}>
+              <div mix={css({ textAlign: 'right' })}>
                 <PostMeta post={post} />
               </div>
             </li>
