@@ -4,7 +4,6 @@ import { unsafeHTML } from 'remix/component'
 
 import { imageHref } from '../images.ts'
 import { inlineMarkdown, resumeData } from '../resume.ts'
-import { withBase } from '../site-base.ts'
 import { Document } from './document.tsx'
 import { Shell } from './shell.tsx'
 
@@ -84,7 +83,7 @@ export function ResumePage() {
                   {data.email}
                 </a>
                 <br />
-                <a href={withBase('/')}>{data.website}</a>
+                <a href="/">{data.website}</a>
                 <br />
                 <a
                   href={`https://${data.github}`}

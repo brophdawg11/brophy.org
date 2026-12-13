@@ -1,14 +1,12 @@
 import { createAssetServer } from 'remix/assets'
 
-import { siteBase } from './site-base.ts'
-
 const rootDir = process.cwd()
 const nodeEnv = process.env.NODE_ENV ?? 'development'
 const isDevelopment = nodeEnv === 'development'
 const isProduction = nodeEnv === 'production'
 
 export const assets = createAssetServer({
-  basePath: `${siteBase}/assets`,
+  basePath: '/assets',
   rootDir,
 
   allowFiles: ['app/routes.ts', 'app/**/public/**'],

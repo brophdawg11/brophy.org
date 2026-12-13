@@ -4,20 +4,17 @@ import { openLazyFile } from 'remix/fs'
 import type { Middleware } from 'remix/router'
 import { createFileResponse } from 'remix/response/file'
 
-import { siteBase } from './site-base.ts'
-
 const publicDir = path.resolve('public')
 
 /**
- * Serves `public/favicon.ico` at `/` in dev and at `SITE_BASE` on the preview.
- * `staticFiles` has no mount prefix. Stylesheets and images go through the asset server.
+ * Serves `public/favicon.ico`. Stylesheets and images go through the asset server.
  */
 export function publicFiles(): Middleware {
   return async (context, next) => {
     if (context.method !== 'GET' && context.method !== 'HEAD') return next()
 
-    let pathname = stripBase(context.url.pathname)
-    if (!pathname || pathname.endsWith('/')) return next()
+    let { pathname } = context.url
+    if (pathname.endsWith('/')) return next()
 
     let relative = pathname.slice(1)
     if (relative.includes('\0') || relative.split('/').includes('..')) return next()
@@ -34,11 +31,4 @@ export function publicFiles(): Middleware {
 
     return createFileResponse(openLazyFile(filePath), context.request)
   }
-}
-
-function stripBase(pathname: string): string | undefined {
-  if (!siteBase) return pathname
-  if (pathname === siteBase) return '/'
-  if (!pathname.startsWith(`${siteBase}/`)) return undefined
-  return pathname.slice(siteBase.length)
 }

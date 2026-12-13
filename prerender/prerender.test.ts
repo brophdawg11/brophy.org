@@ -100,86 +100,75 @@ describe('crawl', () => {
     })
   })
 
-  it('strips the base path from disk and writes a 404 without failing', async () => {
+  it('writes a 404 without failing the build', async () => {
     let routes = route({
-      home: get('/brophy.org/'),
-      ok: get('/brophy.org/ok/'),
-      missing: get('/brophy.org/missing'),
-      script: get('/brophy.org/entry.tsx'),
+      home: '/',
+      ok: get('/ok'),
+      missing: get('/missing'),
     })
     let router = createRouter()
     router.get(routes.home, () =>
-      html(
-        '<html><head><script type="module" src="/brophy.org/entry.tsx"></script></head><body><a href="/brophy.org/ok/">ok</a><!-- rmx:h:1 --></body></html>',
-      ),
+      html('<html><body><a href="/ok">ok</a><!-- rmx:h:1 --></body></html>'),
     )
     router.get(routes.ok, () => html('<html><h1>ok</h1></html>'))
     router.get(routes.missing, () =>
-      html('<html><h1>Not found</h1><a href="/brophy.org/">Home</a></html>', 404),
-    )
-    router.get(
-      routes.script,
-      () => new Response('export {}\n', { headers: { 'content-type': 'text/javascript' } }),
+      html('<html><h1>Not found</h1><a href="/">Home</a></html>', 404),
     )
 
-    let outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'brophy-base-'))
+    let outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'brophy-404-'))
     await prerender(router, {
       outputDir,
-      paths: ['/brophy.org/'],
-      siteBase: '/brophy.org',
-      notFoundPath: '/brophy.org/missing',
+      paths: ['/'],
+      notFoundPath: '/missing',
     })
 
     let index = await fs.readFile(path.join(outputDir, 'index.html'), 'utf8')
-    assert.match(index, /href="\/brophy\.org\/ok\/"/)
-    assert.match(index, /src="\/brophy\.org\/entry\.js"/)
+    assert.match(index, /href="\/ok"/)
     assert.match(index, /<!-- rmx:h:1 -->/)
-    assert.match(
-      await fs.readFile(path.join(outputDir, 'ok', 'index.html'), 'utf8'),
-      /<h1>ok<\/h1>/,
-    )
+    assert.match(await fs.readFile(path.join(outputDir, 'ok.html'), 'utf8'), /<h1>ok<\/h1>/)
     assert.match(await fs.readFile(path.join(outputDir, '404.html'), 'utf8'), /Not found/)
-    await assert.rejects(fs.stat(path.join(outputDir, 'brophy.org')))
+    assert.match(await fs.readFile(path.join(outputDir, '404.html'), 'utf8'), /href="\/"/)
   })
 })
 
 describe('app prerender', () => {
-  it('writes the site under SITE_BASE with the frame runtime intact', async () => {
+  it('writes the production site with the frame runtime intact', async () => {
     let outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'brophy-app-'))
+    let env: NodeJS.ProcessEnv = {
+      ...process.env,
+      NODE_ENV: 'production',
+      SITE_ORIGIN: 'https://www.brophy.org',
+      OUTPUT_DIR: outputDir,
+    }
+    delete env.SITE_BASE
+    delete env.NOINDEX
     await execFileAsync(process.execPath, ['--import', 'remix/node-tsx', 'prerender/build.ts'], {
       cwd: process.cwd(),
-      env: {
-        ...process.env,
-        NODE_ENV: 'production',
-        SITE_BASE: '/brophy.org',
-        SITE_ORIGIN: 'https://brophdawg11.github.io',
-        NOINDEX: 'true',
-        OUTPUT_DIR: outputDir,
-      },
+      env,
     })
 
     let index = await fs.readFile(path.join(outputDir, 'index.html'), 'utf8')
     let notFound = await fs.readFile(path.join(outputDir, '404.html'), 'utf8')
-    assert.match(index, /noindex, nofollow/)
-    assert.equal(index.includes('G-6VHREDE1NE'), false)
-    assert.match(index, /rel="canonical" href="https:\/\/brophdawg11\.github\.io\/brophy\.org\/"/)
+    assert.equal(index.includes('noindex'), false)
+    assert.match(index, /G-6VHREDE1NE/)
+    assert.match(index, /rel="canonical" href="https:\/\/www\.brophy\.org\/"/)
     assert.match(
       index,
-      /name="og:image" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/assets\/app\/images\/public\/logo\.@[^"]+\.png"/,
+      /name="og:image" content="https:\/\/www\.brophy\.org\/assets\/app\/images\/public\/logo\.@[^"]+\.png"/,
     )
     assert.equal(index.includes('multiple-import-maps-polyfill'), false)
-    assert.match(index, /src="\/brophy\.org\/[^"]+\.js"/)
-    assert.match(index, /href="\/brophy\.org\/posts"/)
-    assert.match(index, /href="\/brophy\.org\/resume"/)
+    assert.match(index, /src="\/assets\/[^"]+\.js"/)
+    assert.match(index, /href="\/posts"/)
+    assert.match(index, /href="\/resume"/)
     assert.match(index, /<!-- rmx:/)
     assert.match(notFound, /<h1>Not found<\/h1>/)
-    assert.match(notFound, /href="\/brophy\.org\/"/)
+    assert.match(notFound, /href="\/"/)
     await fs.stat(path.join(outputDir, '.nojekyll'))
     await fs.stat(path.join(outputDir, 'favicon.ico'))
-    let logo = /\/brophy\.org(\/assets\/app\/images\/public\/logo\.@[^"]+\.png)/.exec(index)
+    let logo = /(\/assets\/app\/images\/public\/logo\.@[^"]+\.png)/.exec(index)
     assert.ok(logo?.[1])
     await fs.stat(path.join(outputDir, logo[1].slice(1)))
-    let siteCss = /\/brophy\.org(\/assets\/app\/styles\/public\/site\.@[^"]+\.css)/.exec(index)
+    let siteCss = /(\/assets\/app\/styles\/public\/site\.@[^"]+\.css)/.exec(index)
     assert.ok(siteCss?.[1])
     await fs.stat(path.join(outputDir, siteCss[1].slice(1)))
     let postsHtml = await fs.readFile(path.join(outputDir, 'posts.html'), 'utf8')
@@ -202,12 +191,12 @@ describe('app prerender', () => {
       path.join(outputDir, 'post', 'beware-hidden-inputs-in-angular-filters.html'),
       'utf8',
     )
-    assert.match(imagePost, /src="\/brophy\.org\/assets\/app\/images\/public\/post\//)
+    assert.match(imagePost, /src="\/assets\/app\/images\/public\/post\//)
     assert.equal(/markdown\./.test(index), false)
     assert.match(imagePost, /\/assets\/app\/styles\/public\/markdown\.@[^"]+\.css/)
     assert.match(
       imagePost,
-      /name="og:url" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/post\/beware-hidden-inputs-in-angular-filters"/,
+      /name="og:url" content="https:\/\/www\.brophy\.org\/post\/beware-hidden-inputs-in-angular-filters"/,
     )
     let codepen = await fs.readFile(
       path.join(outputDir, 'post', 'progressively-enhanced-form-validation.html'),
@@ -217,6 +206,5 @@ describe('app prerender', () => {
     await assert.rejects(fs.stat(path.join(outputDir, 'post', 'vue-microfrontends.html')))
     await assert.rejects(fs.stat(path.join(outputDir, 'post', 'view-model-props.html')))
     await assert.rejects(fs.stat(path.join(outputDir, '404', 'index.html')))
-    await assert.rejects(fs.stat(path.join(outputDir, 'brophy.org')))
   })
 })

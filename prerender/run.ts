@@ -12,8 +12,6 @@ export interface PrerenderOptions {
   publicDirs?: string[]
   paths?: string[]
   crawlOptions?: Omit<CrawlOptions, 'paths'>
-  /** Removed from output paths. Left untouched inside the HTML. */
-  siteBase?: string
   /** Fetched after the crawl. A 404 here must not fail the build. */
   notFoundPath?: string
   onFinally?: () => void | Promise<void>
@@ -23,15 +21,7 @@ export async function prerender<context extends RequestContext<any, any>>(
   router: Router<context>,
   options: PrerenderOptions,
 ): Promise<void> {
-  let {
-    outputDir,
-    publicDirs = [],
-    paths,
-    crawlOptions,
-    siteBase = '',
-    notFoundPath,
-    onFinally,
-  } = options
+  let { outputDir, publicDirs = [], paths, crawlOptions, notFoundPath, onFinally } = options
 
   try {
     await Promise.all(
@@ -49,13 +39,7 @@ export async function prerender<context extends RequestContext<any, any>>(
       paths,
     })) {
       if (writeError) break
-      let write = writeResult(
-        outputDir,
-        pathname,
-        stripSiteBase(filepath, siteBase),
-        response,
-        createdDirs,
-      )
+      let write = writeResult(outputDir, pathname, filepath, response, createdDirs)
         .catch((error) => {
           writeError ??= error
         })
@@ -80,11 +64,4 @@ export async function prerender<context extends RequestContext<any, any>>(
   } finally {
     await onFinally?.()
   }
-}
-
-function stripSiteBase(filepath: string, siteBase: string): string {
-  if (!siteBase) return filepath
-  if (filepath === siteBase) return '/'
-  if (filepath.startsWith(`${siteBase}/`)) return filepath.slice(siteBase.length)
-  return filepath
 }

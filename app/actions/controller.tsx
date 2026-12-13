@@ -2,7 +2,6 @@ import { createController } from 'remix/router'
 
 import { assets } from '../assets.ts'
 import { routes } from '../routes.ts'
-import { withoutBase } from '../site-base.ts'
 import { getPostPage, isPublishedTag } from '../posts.ts'
 import { HomePage } from './home-page.tsx'
 import { NotFoundPage } from './not-found-page.tsx'
@@ -45,7 +44,7 @@ function renderNotFound(context: {
   request: Request
   render: (node: JSX.Element, init?: { status?: number }) => Response
 }): Response {
-  let path = withoutBase(new URL(context.request.url).pathname)
+  let path = new URL(context.request.url).pathname
   return context.render(<NotFoundPage path={path} />, { status: 404 })
 }
 

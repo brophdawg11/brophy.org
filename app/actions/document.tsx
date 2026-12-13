@@ -4,11 +4,11 @@ import { ImportMap } from 'remix/component/server'
 
 import { markdownCssHref, scriptEntry, siteCssHref } from '../assets.ts'
 import { imageHref } from '../images.ts'
-import { absoluteUrl, originUrl, withBase } from '../site-base.ts'
+import { absoluteUrl } from '../site-origin.ts'
 
 const defaultTitle = 'Matt Brophy | Web Developer'
 const defaultDescription = "Matt Brophy's Personal Website"
-const logoUrl = originUrl(imageHref('/images/logo.png'))
+const logoUrl = absoluteUrl(imageHref('/images/logo.png'))
 const gtagId = 'G-6VHREDE1NE'
 const gtagConfig = [
   'window.dataLayer = window.dataLayer || [];',
@@ -68,7 +68,7 @@ export function Document(handle: Handle<DocumentProps>) {
               <meta name="twitter:url" content={canonical} />
             </>
           ) : null}
-          <link rel="icon" href={withBase('/favicon.ico')} />
+          <link rel="icon" href="/favicon.ico" />
           <link rel="stylesheet" href={siteCssHref} />
           {markdown ? <link rel="stylesheet" href={markdownCssHref} /> : null}
           {head}

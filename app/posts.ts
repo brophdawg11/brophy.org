@@ -10,7 +10,6 @@ import 'prismjs/components/prism-markdown.js'
 import 'prismjs/components/prism-typescript.js'
 
 import { imageHref } from './images.ts'
-import { siteBase } from './site-base.ts'
 
 const postsDir = fileURLToPath(new URL('../posts/', import.meta.url))
 
@@ -37,12 +36,12 @@ export interface Post {
   postDate: string
   slug: string
   tags: string[]
-  /** Root-absolute permalink, with no trailing slash. Apply `withBase` at the link. */
+  /** Root-absolute permalink, with no trailing slash. */
   permalink: `/${string}`
   excerpt: string
   displayDate: string
   readingTime: string
-  /** Rendered markdown body. Prefix root-absolute URLs with `prefixSitePaths` at the page. */
+  /** Rendered markdown body. Rewrite root-absolute URLs with `rewriteMarkdownUrls` at the page. */
   html: string
   draft: boolean
   crossPostName?: string
@@ -75,10 +74,9 @@ export function isPublishedTag(tag: string): boolean {
 
 /**
  * Rewrite root-absolute URLs from markdown. Images become asset-server URLs.
- * Page links stay slashless and pick up `SITE_BASE`. A trailing slash on one of
- * those paths is removed so the crawl does not request a URL the router will not serve.
+ * A trailing slash on a page path is removed so the crawl does not request a URL the router will not serve.
  */
-export function prefixSitePaths(html: string): string {
+export function rewriteMarkdownUrls(html: string): string {
   return html.replaceAll(/(href|src)="\/(?!\/)([^"]*)"/g, (_match, attr: string, rest: string) => {
     let hashAt = rest.indexOf('#')
     let pathname = hashAt === -1 ? rest : rest.slice(0, hashAt)
@@ -89,7 +87,7 @@ export function prefixSitePaths(html: string): string {
     if (/^(?:post\/[^/]+|tag\/[^/]+|posts|resume)\/$/.test(pathname)) {
       pathname = pathname.slice(0, -1)
     }
-    return `${attr}="${siteBase}/${pathname}${hash}"`
+    return `${attr}="/${pathname}${hash}"`
   })
 }
 

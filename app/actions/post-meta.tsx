@@ -2,7 +2,6 @@ import { css } from 'remix/component'
 import type { Handle } from 'remix/component'
 
 import type { Post } from '../posts.ts'
-import { withBase } from '../site-base.ts'
 
 export function PostMeta(handle: Handle<{ post: Post }>) {
   return () => {
@@ -36,7 +35,7 @@ export function PostMeta(handle: Handle<{ post: Post }>) {
         )}
         {post.tags.map((tag) => (
           <span key={tag} mix={css({ '&:not(:last-child):after': { content: "', '" } })}>
-            <a href={withBase(`/tag/${tag}`)} title={tag}>
+            <a href={`/tag/${tag}`} title={tag}>
               {tag}
             </a>
           </span>

@@ -2,7 +2,7 @@ import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
 import { imageHref } from './images.ts'
-import { getPostPage, getPublishedPosts, prefixSitePaths, renderPostMarkdown } from './posts.ts'
+import { getPostPage, getPublishedPosts, renderPostMarkdown, rewriteMarkdownUrls } from './posts.ts'
 
 const publishedSlugs = [
   'future-flags',
@@ -98,21 +98,23 @@ describe('published posts', () => {
     assert.equal(unknown.includes('token'), false)
   })
 
-  it('keeps root-absolute post links slashless and prefixes the site base', () => {
+  it('keeps root-absolute post links slashless and rewrites image URLs', () => {
     assert.equal(
-      prefixSitePaths('<a href="/post/instance-aware-vuex-modules-2">part 2</a>'),
+      rewriteMarkdownUrls('<a href="/post/instance-aware-vuex-modules-2">part 2</a>'),
       '<a href="/post/instance-aware-vuex-modules-2">part 2</a>',
     )
     assert.equal(
-      prefixSitePaths('<a href="/post/instance-aware-vuex-modules-2/">part 2</a>'),
+      rewriteMarkdownUrls('<a href="/post/instance-aware-vuex-modules-2/">part 2</a>'),
       '<a href="/post/instance-aware-vuex-modules-2">part 2</a>',
     )
     assert.equal(
-      prefixSitePaths('<a href="/post/async-loading-patterns-in-vue#dynamic-vuex-modules">x</a>'),
+      rewriteMarkdownUrls(
+        '<a href="/post/async-loading-patterns-in-vue#dynamic-vuex-modules">x</a>',
+      ),
       '<a href="/post/async-loading-patterns-in-vue#dynamic-vuex-modules">x</a>',
     )
     assert.equal(
-      prefixSitePaths('<img src="/images/logo.png">'),
+      rewriteMarkdownUrls('<img src="/images/logo.png">'),
       `<img src="${imageHref('/images/logo.png')}">`,
     )
   })
