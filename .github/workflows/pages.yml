@@ -3,7 +3,7 @@ name: Pages
 on:
   push:
     branches:
-      - static
+      - main
 
 permissions:
   contents: read
@@ -36,9 +36,8 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          SITE_BASE: /brophy.org
-          SITE_ORIGIN: https://brophdawg11.github.io
-          NOINDEX: true
+          SITE_BASE: ''
+          SITE_ORIGIN: https://www.brophy.org
 
       - uses: actions/configure-pages@v6
 
