@@ -183,7 +183,8 @@ describe('root controller', () => {
 
     assert.equal(response.status, 404)
     assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
-    assert.match(html, /<h1>Not found<\/h1>/)
+    assert.match(html, /<div class="c-not-found">\s*<h1>Not found<\/h1>/)
+    assert.equal(html.includes('>Home</a>'), false)
     assert.match(html, /href="\/"/)
     assert.match(html, /<script type="module"/)
   })

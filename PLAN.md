@@ -256,7 +256,7 @@ Mirror `brophdawg11/photos`, flattened to one package. Drop the Python engine, u
 
 | Piece | This repo |
 | --- | --- |
-| Package manager | pnpm `10.33.4`, `packageManager` field, `engines.node` `>=24.3.0` (Remix 3.3's floor, same as photos). `scripts/ensure-pnpm.mjs` as `preinstall`. |
+| Package manager | pnpm `12.29.0`, `packageManager` field, `engines.node` `>=24.3.0` (Remix 3.3's floor, same as photos). `scripts/ensure-pnpm.mjs` as `preinstall`. |
 | `pnpm check` | `format:check`, then lint (`oxlint --type-aware --deny-warnings --format=agent` and `knip`), then `tsc --noEmit`, then `remix test`, then `pnpm build`. |
 | Lefthook | `lefthook.yml` pre-commit runs `pnpm check`. `prepare` runs `scripts/install-lefthook.mjs`, which skips when `core.hooksPath` is already set and does not pass `--force`. |
 | Oxlint | Categories correctness, suspicious, and perf. `app/**/*.ts(x)` except tests: `max-lines` 500, `complexity` 15. No photo-specific `no-restricted-imports`. |

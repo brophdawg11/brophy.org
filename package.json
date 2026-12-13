@@ -3,7 +3,7 @@
   "description": "Matt Brophy's site, rebuilt as a Remix 3 static site.",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.33.4",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "preinstall": "node scripts/ensure-pnpm.mjs",
     "prepare": "node scripts/install-lefthook.mjs",
@@ -20,7 +20,7 @@
   },
   "engines": {
     "node": ">=24.3.0",
-    "pnpm": "10.33.4",
+    "pnpm": "12.29.0",
     "bun": ">=1.4.3"
   },
   "dependencies": {
@@ -32,7 +32,7 @@
     "@types/node": "latest",
     "knip": "^6.55.0",
     "lefthook": "^2.2.2",
-    "oxfmt": "^0.79.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2007",
     "typescript": "latest"
