@@ -2,8 +2,8 @@ import { css } from 'remix/component'
 import type { Handle } from 'remix/component'
 import { unsafeHTML } from 'remix/component'
 
-import { getPostPage, prefixSitePaths, type Post } from '../posts.ts'
-import { absoluteUrl, withBase } from '../site-base.ts'
+import { getPostPage, rewriteMarkdownUrls, type Post } from '../posts.ts'
+import { absoluteUrl } from '../site-origin.ts'
 import { Document } from './document.tsx'
 import { PostMeta } from './post-meta.tsx'
 import { Shell } from './shell.tsx'
@@ -50,7 +50,7 @@ export function PostPage(handle: Handle<{ slug: string }>) {
             </header>
             <div
               class="c-post__content u-post-styles"
-              innerHTML={unsafeHTML(prefixSitePaths(post.html))}
+              innerHTML={unsafeHTML(rewriteMarkdownUrls(post.html))}
             />
             <footer>
               <div
@@ -91,11 +91,11 @@ function PostNav(handle: Handle<{ previous?: Post; next?: Post }>) {
             class="c-post-nav__link--previous"
             mix={css({ flexGrow: 1, paddingRight: '10px', textAlign: 'left' })}
           >
-            <a mix={navArrow} href={withBase(previous.permalink)} title={previous.title}>
+            <a mix={navArrow} href={previous.permalink} title={previous.title}>
               ⏪
             </a>
             {'\u00A0'}
-            <a href={withBase(previous.permalink)} title={previous.title}>
+            <a href={previous.permalink} title={previous.title}>
               {previous.title}
             </a>
           </div>
@@ -105,11 +105,11 @@ function PostNav(handle: Handle<{ previous?: Post; next?: Post }>) {
             class="c-post-nav__link--next"
             mix={css({ flexGrow: 1, paddingLeft: '10px', textAlign: 'right' })}
           >
-            <a href={withBase(next.permalink)} title={next.title}>
+            <a href={next.permalink} title={next.title}>
               {next.title}
             </a>
             {'\u00A0'}
-            <a mix={navArrow} href={withBase(next.permalink)} title={next.title}>
+            <a mix={navArrow} href={next.permalink} title={next.title}>
               ⏩
             </a>
           </div>

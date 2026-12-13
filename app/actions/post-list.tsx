@@ -2,8 +2,7 @@ import { css } from 'remix/component'
 import type { Handle } from 'remix/component'
 import { unsafeHTML } from 'remix/component'
 
-import { prefixSitePaths, type Post } from '../posts.ts'
-import { withBase } from '../site-base.ts'
+import { rewriteMarkdownUrls, type Post } from '../posts.ts'
 import { PostMeta } from './post-meta.tsx'
 
 export function PostList(handle: Handle<{ posts: Post[] }>) {
@@ -16,7 +15,7 @@ export function PostList(handle: Handle<{ posts: Post[] }>) {
             <li key={post.permalink} mix={css({ paddingBottom: 'var(--content-padding)' })}>
               <h2 mix={css({ marginBottom: '0.25em' })}>
                 <a
-                  href={external ? post.crossPostUrl : withBase(post.permalink)}
+                  href={external ? post.crossPostUrl : post.permalink}
                   title={post.title}
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noopener noreferrer' : undefined}
@@ -28,7 +27,7 @@ export function PostList(handle: Handle<{ posts: Post[] }>) {
               <p
                 class="u-post-styles"
                 mix={css({ paddingBottom: '1em', lineHeight: '1.5em' })}
-                innerHTML={unsafeHTML(prefixSitePaths(post.excerpt))}
+                innerHTML={unsafeHTML(rewriteMarkdownUrls(post.excerpt))}
               />
               <div mix={css({ textAlign: 'right' })}>
                 <PostMeta post={post} />

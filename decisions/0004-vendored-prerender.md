@@ -6,7 +6,7 @@ Accepted.
 
 ## Superseded by
 
-The `path/index.html` filepath is superseded by [0006](0006-slashless-pages.md). The vendored crawler stands.
+The `path/index.html` filepath is superseded by [0006](0006-slashless-pages.md). The `SITE_BASE` strip is superseded by [0009](0009-drop-site-base.md). The vendored crawler stands.
 
 ## Context
 

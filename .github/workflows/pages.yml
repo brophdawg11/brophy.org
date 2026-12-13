@@ -36,7 +36,6 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          SITE_BASE: ''
           SITE_ORIGIN: https://www.brophy.org
 
       - uses: actions/configure-pages@v6

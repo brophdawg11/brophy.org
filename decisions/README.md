@@ -12,3 +12,4 @@ Append-only records of choices that are easy to undo in the wrong direction. Cop
 | [0006](0006-slashless-pages.md) | Accepted. Page URLs have no trailing slash. |
 | [0007](0007-dev-gates.md) | Accepted. Git hooks and Cursor hooks replace lefthook. CI stays the merge gate. |
 | [0008](0008-drop-old-site.md) | Accepted. The previous site is the `rrv7-fly` tag. |
+| [0009](0009-drop-site-base.md) | Accepted. No `SITE_BASE`. The site is served at the domain root. |
