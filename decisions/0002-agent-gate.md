@@ -6,7 +6,7 @@ Accepted.
 
 ## Superseded by
 
-None.
+The lefthook pre-commit is superseded by [0007](0007-dev-gates.md). The rest of this gate stands.
 
 ## Context
 

@@ -46,6 +46,14 @@ A PR that builds new UI includes a `## Screenshots` section with 1–2 relevant 
 
 `pnpm check` is the gate: format, lint, typecheck, test, and build. It has to be green.
 
+## Gates
+
+CI is the required merge gate. [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pnpm check` in the job named `check`. The GitHub status check name is `CI / check`.
+
+Local git hooks live in [`.githooks/`](.githooks). `prepare` sets `core.hooksPath` to `.githooks` only when that value is unset and the directory is a git work tree. A checkout that already has `core.hooksPath` set, including a cloud agent, keeps its path. `pre-commit` runs `oxfmt --check` and `oxlint` on staged files (added, copied, modified, renamed) and does nothing when none of those files match. It does not auto-fix or re-stage. `pre-push` runs `pnpm check`.
+
+Cursor hooks in [`.cursor/hooks.json`](.cursor/hooks.json) are for agents. After a file edit, oxfmt formats that file. When the agent stops, `pnpm check` runs, and a failure comes back as a follow-up message so the agent fixes it. Bugbot stays in [`.cursor/config/bugbot.yaml`](.cursor/config/bugbot.yaml).
+
 Keep a PR small and focused, and say what changed and why. Bugbot is configured in [`.cursor/config/bugbot.yaml`](.cursor/config/bugbot.yaml). It reviews pushes and does not autofix. It reads that file from the pull request's base branch, so a change to it applies after the change merges.
 
 ## Review feedback
