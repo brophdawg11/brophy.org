@@ -24,7 +24,7 @@ Do not replace this with `remix/spa`. That router runs in the browser and does n
 
 ## Release age
 
-`minimumReleaseAge` is 10080 minutes (7 days). Do not add a manual bypass without Matt's explicit confirmation. That includes `minimumReleaseAgeExclude`, lowering or overriding `minimumReleaseAge`, `minimumReleaseAgeIgnoreMissingTime`, `--config.minimum-release-age=0`, environment overrides, and anything similar. If the 7-day minimum blocks an install or update, stop and report the blocked packages, versions, and ages. Do not work around it. Do not merge a workaround.
+`minimumReleaseAge` is 4320 minutes (3 days). Do not add a manual bypass without Matt's explicit confirmation. That includes `minimumReleaseAgeExclude`, lowering or overriding `minimumReleaseAge`, `minimumReleaseAgeIgnoreMissingTime`, `--config.minimum-release-age=0`, environment overrides, and anything similar. If the 3-day minimum blocks an install or update, stop and report the blocked packages, versions, and ages. Do not work around it. Do not merge a workaround.
 
 ## Decisions
 
