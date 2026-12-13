@@ -1,0 +1,36 @@
+#!/bin/sh
+# Fast check of staged files. Does not format, lint-fix, or re-stage.
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+fmt=$(printf '%s\n' "$staged" | awk '
+  /^\.agents\// { next }
+  /(^|\/)pnpm-lock\.yaml$/ { next }
+  /\.(cjs|cts|css|graphql|html|js|json|jsonc|jsx|mjs|mts|toml|ts|tsx|yaml|yml)$/ { print }
+')
+
+lint=$(printf '%s\n' "$staged" | awk '
+  /^\.agents\// { next }
+  /\.(cjs|cts|js|jsx|mjs|mts|ts|tsx)$/ { print }
+')
+
+fail=0
+
+if [ -n "$fmt" ]; then
+  if ! printf '%s\n' "$fmt" | tr '\n' '\0' | xargs -0 pnpm exec oxfmt --check; then
+    echo "pre-commit: oxfmt --check failed. Format the staged files and stage the result. This hook does not auto-fix or re-stage." >&2
+    fail=1
+  fi
+fi
+
+if [ -n "$lint" ]; then
+  if ! printf '%s\n' "$lint" | tr '\n' '\0' | xargs -0 pnpm exec oxlint --deny-warnings; then
+    echo "pre-commit: oxlint failed on the staged files. Fix the lint and stage the result. This hook does not auto-fix or re-stage." >&2
+    fail=1
+  fi
+fi
+
+exit "$fail"

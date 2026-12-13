@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "node .cursor/hooks/format-edited.mjs",
+        "timeout": 30
+      }
+    ],
+    "stop": [
+      {
+        "command": "node .cursor/hooks/check-on-stop.mjs",
+        "timeout": 180,
+        "loop_limit": 5
+      }
+    ]
+  }
+}

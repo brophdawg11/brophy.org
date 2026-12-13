@@ -1,0 +1,10 @@
+#!/bin/sh
+# Full gate before a push. CI runs the same command.
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+if ! pnpm check; then
+  echo "pre-push: pnpm check failed." >&2
+  exit 1
+fi

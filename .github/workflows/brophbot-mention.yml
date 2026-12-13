@@ -1,0 +1,96 @@
+name: Brophbot mention
+
+on:
+  issue_comment:
+    types: [created]
+
+# Default GITHUB_TOKEN. issues: write covers assignees and comment reactions.
+# Setting any permission drops every other scope to none.
+permissions:
+  issues: write
+
+# One assignment at a time per issue. Do not cancel a run that may be
+# between removing and re-adding brophbot.
+concurrency:
+  group: brophbot-mention-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  assign:
+    name: Assign brophbot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # pull_request is present only when the comment is on a pull request.
+    # Author is the login, not author_association. The @brophbot word-boundary
+    # check is below: expressions cannot do case-insensitive word boundaries.
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.comment.user.login == 'brophdawg11'
+    steps:
+      - name: Assign brophbot and react
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          # Event text stays in the environment. Never expand it inside a shell.
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        with:
+          script: |
+            const body = process.env.COMMENT_BODY ?? "";
+            // "@" is not a word character, so a mention has a non-boundary
+            // before it and a word boundary after the login. "@brophbots"
+            // does not match. The check is case-insensitive.
+            if (!/\B@brophbot\b/i.test(body)) {
+              core.info("Comment does not mention @brophbot; not assigning.");
+              return;
+            }
+
+            const assignee = "brophbot";
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            const { data: issue } = await github.rest.issues.get({
+              owner,
+              repo,
+              issue_number,
+            });
+
+            const existing = (issue.assignees ?? []).find(
+              (user) => user.login.toLowerCase() === assignee,
+            );
+
+            // Already assigned: remove first so the following add emits a
+            // fresh "assigned" event for the implementation automation.
+            if (existing) {
+              await github.rest.issues.removeAssignees({
+                owner,
+                repo,
+                issue_number,
+                assignees: [existing.login],
+              });
+            }
+
+            await github.rest.issues.addAssignees({
+              owner,
+              repo,
+              issue_number,
+              assignees: [assignee],
+            });
+
+            const { data: updated } = await github.rest.issues.get({
+              owner,
+              repo,
+              issue_number,
+            });
+            const assigned = (updated.assignees ?? []).some(
+              (user) => user.login.toLowerCase() === assignee,
+            );
+            if (!assigned) {
+              core.setFailed(`${assignee} is not assigned to the issue.`);
+              return;
+            }
+
+            await github.rest.reactions.createForIssueComment({
+              owner,
+              repo,
+              comment_id: context.payload.comment.id,
+              content: "eyes",
+            });

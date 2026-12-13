@@ -1,0 +1,20 @@
+# Bugbot reads this file from the pull request's base branch, not the head.
+# https://cursor.com/docs/bugbot
+version: 1
+
+triggers:
+  # Review every push so a pull request is watched until it is ready.
+  drafts: false
+  frequency: everyPush
+
+review:
+  effort: default
+  incremental: true
+
+prSummary:
+  mode: comment
+  riskScore: true
+
+# Comments only. Autofix would push commits. Matt merges.
+autofix:
+  mode: disabled
