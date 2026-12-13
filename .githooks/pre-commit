@@ -7,13 +7,13 @@ cd "$(git rev-parse --show-toplevel)"
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
 
 fmt=$(printf '%s\n' "$staged" | awk '
-  /^(old\/|\.agents\/)/ { next }
+  /^\.agents\// { next }
   /(^|\/)pnpm-lock\.yaml$/ { next }
   /\.(cjs|cts|css|graphql|html|js|json|jsonc|jsx|mjs|mts|toml|ts|tsx|yaml|yml)$/ { print }
 ')
 
 lint=$(printf '%s\n' "$staged" | awk '
-  /^(old\/|\.agents\/)/ { next }
+  /^\.agents\// { next }
   /\.(cjs|cts|js|jsx|mjs|mts|ts|tsx)$/ { print }
 ')
 

@@ -23,9 +23,9 @@ Planning document for rebuilding [brophy.org](https://www.brophy.org) as a Remix
 
 Use idiomatic Remix 3. This is the `remix` package, not React, React Router, or Remix 2.
 
-Do not port JSX React components, hooks, loaders, actions, or route modules from `old/`. `old/` is a side-by-side reference for content and appearance. Rethink each page with the Remix 3 router (`app/routes.ts`, `app/router.ts`, controllers in `app/actions/`), Remix components, built-in modules, and web platform APIs.
+Do not port JSX React components, hooks, loaders, actions, or route modules from the previous site. That app is the `rrv7-fly` tag (`3cbbb0b`), not a folder in this tree. Rethink each page with the Remix 3 router (`app/routes.ts`, `app/router.ts`, controllers in `app/actions/`), Remix components, built-in modules, and web platform APIs.
 
-Read `node_modules/remix/INDEX.md` before using an unfamiliar API. Do not import from `old/`.
+Read `node_modules/remix/INDEX.md` before using an unfamiliar API.
 
 This rule goes in the new `AGENTS.md` (issue 03) and stays there.
 
@@ -175,9 +175,9 @@ These are decisions, not leftovers. Issues implement them. [Open questions](#ope
 
 ## Architecture
 
-One package at the repo root, next to `old/`.
+One package at the repo root.
 
-Follow the starter and the routing guide, not the old `app/routes/*.tsx` files:
+Follow the starter and the routing guide, not the React Router files on the `rrv7-fly` tag:
 
 - `app/routes.ts` is the URL contract. `get()` leaves and `routes.thing.href(...)` for every internal URL. No string paths scattered through components.
 - `app/router.ts` builds the router: asset server, `public/` for the favicon, `render()` middleware, then `router.map`.
@@ -191,7 +191,6 @@ Follow the starter and the routing guide, not the old `app/routes/*.tsx` files:
 - Resume content can stay a typed module. Render its markdown at render time. Do not convert it to React components.
 - `app/styles/public/site.css` is the shared stylesheet: variables, reset, icon font, and element defaults. A rule used in one component lives in that component's `css()` mixin. Post prose, code, and Prism styles are `app/styles/public/markdown.css`, linked only on pages that render markdown. Do not rewrite the icon font.
 - Images live in `app/images/public/` and are referenced with `getHref()`, so production URLs are fingerprinted. `public/` holds `favicon.ico` only.
-- `old/` is excluded from typecheck, lint, knip, and tests.
 
 `pnpm dev` serves the router at `/` with an empty base, for side-by-side comparison with the Fly site. `pnpm build` prerenders into `build/`.
 
@@ -262,7 +261,7 @@ Mirror `brophdawg11/photos`, flattened to one package. Drop the Python engine, u
 | Gates | CI (`.github/workflows/ci.yml`, status check `CI / check`) is the required merge gate and runs `pnpm check`. `.githooks/pre-commit` checks staged files with oxfmt and oxlint and does not auto-fix. `.githooks/pre-push` runs `pnpm check`. `prepare` points `core.hooksPath` at `.githooks` only when it is unset. Cursor hooks in `.cursor/hooks.json` format a file after an agent edit and run `pnpm check` when the agent stops. |
 | Oxlint | Categories correctness, suspicious, and perf. `app/**/*.ts(x)` except tests: `max-lines` 500, `complexity` 15. No photo-specific `no-restricted-imports`. |
 | Oxfmt | No semicolons, single quotes, width 100. Ignore `**/*.md`. |
-| TypeScript | `strict`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `jsx` `react-jsx`, `jsxImportSource` `remix/component`. Exclude `old/` and `build/`. |
+| TypeScript | `strict`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `jsx` `react-jsx`, `jsxImportSource` `remix/component`. Exclude `build/`. |
 | CI | `.github/workflows/ci.yml` on push and pull_request. Node from `.node-version`, pnpm cache, `pnpm install --frozen-lockfile`, `pnpm check`. No Python. |
 | `AGENTS.md` | Photos' dependency, test, PR, and review rules, plus the standing Remix 3 rule. UI screenshots: 1–2 desktop shots with a one-line caption, GitHub-hosted or a cursor.com artifact URL, not committed. No phone shots. No shots when the PR has no new UI. |
 | Decisions | `decisions/` append-only, copy `0000-template.md`. Seed 0001 Remix 3 static site, 0002 the agent gate, 0003 keep the Remix skill. Later issues add a record when they choose something (prerender and the base path). |
@@ -274,8 +273,6 @@ Mirror `brophdawg11/photos`, flattened to one package. Drop the Python engine, u
 Behavior changes ship with tests. A bug fix starts from a failing test. A function at complexity 5 or below, with no regular expression, does not get a test whose only purpose is to exist. TypeScript complexity is measured with [cccc](https://github.com/moznion/cccc), same as photos. Do not edit lint, test, or tsconfig to make a check pass. A suppression names the rule. No file-wide disable.
 
 Production dependencies are proposed under `## New dependencies` and wait for Matt. Dev tooling does not, and it is still listed there.
-
-`old/` must not be part of `pnpm check`.
 
 ## Parity checklist
 
@@ -359,7 +356,7 @@ Until step 3, Fly still answers `brophy.org`. The production artifact on `github
 - Issue 12 stops preview updates as soon as it merges to `static`.
 - Draft URLs that someone bookmarked will 404. That is the default above.
 - Relative dates change to absolute dates. The tooltip date is the same information the live site already exposes.
-- `old/` is large and will show up in searches. Tooling must exclude it. Agents must not import it.
+- The previous site is the `rrv7-fly` tag (`3cbbb0b`). It is not a folder in this tree.
 - Bugbot only sees `.cursor/config/bugbot.yaml` from the PR's base. It will not review the PR that adds the file.
 
 ## Open questions

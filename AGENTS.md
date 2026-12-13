@@ -8,9 +8,9 @@ Simpler is better. When choosing between approaches, prefer the one with less co
 
 Inline a one-off `css()` call at the element that uses it. Extract that mixin into a variable only when more than one element uses it.
 
-Do not port JSX React components, hooks, loaders, actions, or route modules from `old/`. `old/` is a side-by-side reference for content and appearance. Rethink each page with the Remix 3 router (`app/routes.ts`, `app/router.ts`, controllers in `app/actions/`), Remix components, built-in modules, and web platform APIs.
+Do not port JSX React components, hooks, loaders, actions, or route modules from the previous site. That app is the `rrv7-fly` tag (`3cbbb0b`), not a folder in this tree. Rethink each page with the Remix 3 router (`app/routes.ts`, `app/router.ts`, controllers in `app/actions/`), Remix components, built-in modules, and web platform APIs.
 
-Read `node_modules/remix/INDEX.md` before using an unfamiliar API. Do not import from `old/`.
+Read `node_modules/remix/INDEX.md` before using an unfamiliar API.
 
 The installed guides win when they disagree with [`.agents/skills/remix/SKILL.md`](.agents/skills/remix/SKILL.md).
 
@@ -43,8 +43,6 @@ Every change that adds or changes behavior ships with tests. A bug fix starts fr
 A function at complexity 5 or below, with no regular expression, does not get a test whose only purpose is to exist. TypeScript complexity is measured with [cccc](https://github.com/moznion/cccc).
 
 Do not edit lint config, test config, or tsconfig to make a check pass. Fix the code or the test. No blanket suppressions: an `oxlint-disable` names the specific rule. A file-wide disable is not allowed.
-
-`old/` is reference only. It is excluded from typecheck, lint, knip, and formatting. Do not import it.
 
 ## Pull requests
 

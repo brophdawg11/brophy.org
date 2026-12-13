@@ -4,5 +4,5 @@
   "singleQuote": true,
   "printWidth": 100,
   "sortPackageJson": false,
-  "ignorePatterns": ["**/*.md", ".agents/**", "old/**"]
+  "ignorePatterns": ["**/*.md", ".agents/**"]
 }

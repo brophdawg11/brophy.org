@@ -16,5 +16,5 @@
     "jsxImportSource": "remix/component",
     "noEmit": true
   },
-  "exclude": ["dist", "old", "build"]
+  "exclude": ["dist", "build"]
 }

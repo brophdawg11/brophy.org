@@ -6,7 +6,7 @@ Accepted.
 
 ## Superseded by
 
-None.
+The in-tree `old/` reference is superseded by [0008](0008-drop-old-site.md). The Remix 3 static site stands.
 
 ## Context
 
