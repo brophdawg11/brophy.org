@@ -8,7 +8,6 @@
     "preinstall": "node scripts/ensure-pnpm.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
     "dev": "NODE_ENV=development node --watch --import remix/node-tsx server.ts",
-    "hmr": "NODE_ENV=development node hmr.ts",
     "start": "NODE_ENV=production node --import remix/node-tsx server.ts",
     "lint": "oxlint --type-aware --deny-warnings --format=agent && knip --no-progress",
     "format": "oxfmt --write .",

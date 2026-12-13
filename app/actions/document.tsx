@@ -2,12 +2,13 @@ import type { Handle, RemixNode } from 'remix/component'
 import { unsafeHTML } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 
-import { scriptEntry } from '../assets.ts'
-import { absoluteUrl, withBase } from '../site-base.ts'
+import { markdownCssHref, scriptEntry, siteCssHref } from '../assets.ts'
+import { imageHref } from '../images.ts'
+import { absoluteUrl, originUrl, withBase } from '../site-base.ts'
 
 const defaultTitle = 'Matt Brophy | Web Developer'
 const defaultDescription = "Matt Brophy's Personal Website"
-const logoUrl = absoluteUrl('/images/logo.png')
+const logoUrl = originUrl(imageHref('/images/logo.png'))
 const gtagId = 'G-6VHREDE1NE'
 const gtagConfig = [
   'window.dataLayer = window.dataLayer || [];',
@@ -25,6 +26,8 @@ export interface DocumentProps {
   canonicalPath?: string
   /** Set on a post. Adds the social title and URL tags. Does not add og:description. */
   socialTitle?: string
+  /** Loads markdown.css. Set on pages that render post HTML. */
+  markdown?: boolean
 }
 
 export function Document(handle: Handle<DocumentProps>) {
@@ -36,6 +39,7 @@ export function Document(handle: Handle<DocumentProps>) {
       description = defaultDescription,
       canonicalPath = '/',
       socialTitle,
+      markdown = false,
     } = handle.props
     let { href, importMap, preloads } = scriptEntry
     let noindex = process.env.NOINDEX === 'true'
@@ -65,7 +69,8 @@ export function Document(handle: Handle<DocumentProps>) {
             </>
           ) : null}
           <link rel="icon" href={withBase('/favicon.ico')} />
-          <link rel="stylesheet" href={withBase('/site.css')} />
+          <link rel="stylesheet" href={siteCssHref} />
+          {markdown ? <link rel="stylesheet" href={markdownCssHref} /> : null}
           {head}
           <ImportMap value={importMap} />
           {preloads.map((preloadHref) => (

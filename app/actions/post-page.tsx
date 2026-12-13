@@ -1,3 +1,4 @@
+import { css } from 'remix/component'
 import type { Handle } from 'remix/component'
 import { unsafeHTML } from 'remix/component'
 
@@ -6,6 +7,39 @@ import { absoluteUrl, withBase } from '../site-base.ts'
 import { Document } from './document.tsx'
 import { PostMeta } from './post-meta.tsx'
 import { Shell } from './shell.tsx'
+
+const title = css({ marginBottom: '10px' })
+
+const meta = css({
+  fontSize: '0.9em',
+  fontStyle: 'italic',
+  marginBottom: 'var(--content-padding)',
+})
+
+const shareBlock = css({
+  textAlign: 'right',
+  marginBottom: 'var(--content-padding)',
+})
+
+const shareLead = css({ paddingBottom: 'calc(var(--content-padding) / 3)' })
+
+const nav = css({ display: 'flex' })
+
+const navPrevious = css({
+  flexGrow: 1,
+  paddingRight: '10px',
+  textAlign: 'left',
+})
+
+const navNext = css({
+  flexGrow: 1,
+  paddingLeft: '10px',
+  textAlign: 'right',
+})
+
+const navArrow = css({
+  '&:hover': { textDecoration: 'none' },
+})
 
 export function PostPage(handle: Handle<{ slug: string }>) {
   return () => {
@@ -22,13 +56,18 @@ export function PostPage(handle: Handle<{ slug: string }>) {
         title={post.title}
         canonicalPath={post.permalink}
         socialTitle={post.title}
-        head={codepen ? <script async src="https://static.codepen.io/assets/embed/ei.js" /> : null}
+        markdown
+        head={
+          codepen ? <script async src="https://cpwebassets.codepen.io/assets/embed/ei.js" /> : null
+        }
       >
         <Shell>
           <article>
             <header>
-              <h1 class="c-post__title">{post.title}</h1>
-              <div class="c-post__meta">
+              <h1 class="c-post__title" mix={title}>
+                {post.title}
+              </h1>
+              <div mix={meta}>
                 <PostMeta post={post} />
               </div>
             </header>
@@ -37,23 +76,13 @@ export function PostPage(handle: Handle<{ slug: string }>) {
               innerHTML={unsafeHTML(prefixSitePaths(post.html))}
             />
             <footer>
-              <div class="c-post__share">
-                <p class="c-post__share-lead-in">Enjoy this post?</p>
-                <a
-                  class="c-post__share-medium"
-                  href={share}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+              <div mix={shareBlock}>
+                <p mix={shareLead}>Enjoy this post?</p>
+                <a href={share} target="_blank" rel="noopener noreferrer">
                   Share on Twitter
                 </a>
                 {'\u00A0or\u00A0'}
-                <a
-                  class="c-post__share-medium"
-                  href={discuss}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a href={discuss} target="_blank" rel="noopener noreferrer">
                   Discuss on Twitter
                 </a>
               </div>
@@ -72,14 +101,10 @@ function PostNav(handle: Handle<{ previous?: Post; next?: Post }>) {
     if (!previous && !next) return null
 
     return (
-      <div class="c-post-nav">
+      <div mix={nav}>
         {previous ? (
-          <div class="c-post-nav__link c-post-nav__link--previous">
-            <a
-              class="c-post-nav__link-arrow"
-              href={withBase(previous.permalink)}
-              title={previous.title}
-            >
+          <div class="c-post-nav__link--previous" mix={navPrevious}>
+            <a mix={navArrow} href={withBase(previous.permalink)} title={previous.title}>
               ⏪
             </a>
             {'\u00A0'}
@@ -89,12 +114,12 @@ function PostNav(handle: Handle<{ previous?: Post; next?: Post }>) {
           </div>
         ) : null}
         {next ? (
-          <div class="c-post-nav__link c-post-nav__link--next">
+          <div class="c-post-nav__link--next" mix={navNext}>
             <a href={withBase(next.permalink)} title={next.title}>
               {next.title}
             </a>
             {'\u00A0'}
-            <a class="c-post-nav__link-arrow" href={withBase(next.permalink)} title={next.title}>
+            <a mix={navArrow} href={withBase(next.permalink)} title={next.title}>
               ⏩
             </a>
           </div>

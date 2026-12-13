@@ -7,7 +7,7 @@ export function PostsPage() {
   let posts = getPublishedPosts()
 
   return () => (
-    <Document canonicalPath="/posts">
+    <Document canonicalPath="/posts" markdown>
       <Shell>
         <PostList posts={posts} />
       </Shell>

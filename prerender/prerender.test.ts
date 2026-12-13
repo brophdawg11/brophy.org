@@ -165,8 +165,9 @@ describe('app prerender', () => {
     assert.match(index, /rel="canonical" href="https:\/\/brophdawg11\.github\.io\/brophy\.org\/"/)
     assert.match(
       index,
-      /name="og:image" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/images\/logo\.png"/,
+      /name="og:image" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/assets\/app\/images\/public\/logo\.@[^"]+\.png"/,
     )
+    assert.equal(index.includes('multiple-import-maps-polyfill'), false)
     assert.match(index, /src="\/brophy\.org\/[^"]+\.js"/)
     assert.match(index, /href="\/brophy\.org\/posts"/)
     assert.match(index, /href="\/brophy\.org\/resume"/)
@@ -175,7 +176,12 @@ describe('app prerender', () => {
     assert.match(notFound, /href="\/brophy\.org\/"/)
     await fs.stat(path.join(outputDir, '.nojekyll'))
     await fs.stat(path.join(outputDir, 'favicon.ico'))
-    await fs.stat(path.join(outputDir, 'images', 'logo.png'))
+    let logo = /\/brophy\.org(\/assets\/app\/images\/public\/logo\.@[^"]+\.png)/.exec(index)
+    assert.ok(logo?.[1])
+    await fs.stat(path.join(outputDir, logo[1].slice(1)))
+    let siteCss = /\/brophy\.org(\/assets\/app\/styles\/public\/site\.@[^"]+\.css)/.exec(index)
+    assert.ok(siteCss?.[1])
+    await fs.stat(path.join(outputDir, siteCss[1].slice(1)))
     let postsHtml = await fs.readFile(path.join(outputDir, 'posts.html'), 'utf8')
     assert.equal(await fs.readFile(path.join(outputDir, 'posts', 'index.html'), 'utf8'), postsHtml)
     let resumeHtml = await fs.readFile(path.join(outputDir, 'resume.html'), 'utf8')
@@ -196,7 +202,9 @@ describe('app prerender', () => {
       path.join(outputDir, 'post', 'beware-hidden-inputs-in-angular-filters.html'),
       'utf8',
     )
-    assert.match(imagePost, /src="\/brophy\.org\/images\/post\//)
+    assert.match(imagePost, /src="\/brophy\.org\/assets\/app\/images\/public\/post\//)
+    assert.equal(/markdown\./.test(index), false)
+    assert.match(imagePost, /\/assets\/app\/styles\/public\/markdown\.@[^"]+\.css/)
     assert.match(
       imagePost,
       /name="og:url" content="https:\/\/brophdawg11\.github\.io\/brophy\.org\/post\/beware-hidden-inputs-in-angular-filters"/,
@@ -205,7 +213,7 @@ describe('app prerender', () => {
       path.join(outputDir, 'post', 'progressively-enhanced-form-validation.html'),
       'utf8',
     )
-    assert.match(codepen, /static\.codepen\.io\/assets\/embed\/ei\.js/)
+    assert.match(codepen, /cpwebassets\.codepen\.io\/assets\/embed\/ei\.js/)
     await assert.rejects(fs.stat(path.join(outputDir, 'post', 'vue-microfrontends.html')))
     await assert.rejects(fs.stat(path.join(outputDir, 'post', 'view-model-props.html')))
     await assert.rejects(fs.stat(path.join(outputDir, '404', 'index.html')))

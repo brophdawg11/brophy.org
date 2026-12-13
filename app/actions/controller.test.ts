@@ -27,12 +27,20 @@ describe('root controller', () => {
     assert.match(html, /name="og:site_name" content="brophy\.org"/)
     assert.match(html, /name="twitter:card" content="summary"/)
     assert.match(html, /name="twitter:creator" content="@brophdawg11"/)
-    assert.match(html, /name="image" content="https:\/\/www\.brophy\.org\/images\/logo\.png"/)
-    assert.match(html, /name="og:image" content="https:\/\/www\.brophy\.org\/images\/logo\.png"/)
     assert.match(
       html,
-      /name="twitter:image" content="https:\/\/www\.brophy\.org\/images\/logo\.png"/,
+      /name="image" content="https:\/\/www\.brophy\.org\/assets\/app\/images\/public\/logo\.png"/,
     )
+    assert.match(
+      html,
+      /name="og:image" content="https:\/\/www\.brophy\.org\/assets\/app\/images\/public\/logo\.png"/,
+    )
+    assert.match(
+      html,
+      /name="twitter:image" content="https:\/\/www\.brophy\.org\/assets\/app\/images\/public\/logo\.png"/,
+    )
+    assert.match(html, /href="\/assets\/app\/styles\/public\/site\.css"/)
+    assert.equal(html.includes('markdown.css'), false)
     assert.match(html, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-6VHREDE1NE"/)
     assert.match(html, /gtag\('config', 'G-6VHREDE1NE'\)/)
     assert.equal(html.includes('og:description'), false)
@@ -97,7 +105,8 @@ describe('root controller', () => {
       /name="twitter:url" content="https:\/\/www\.brophy\.org\/post\/the-power-of-reduce"/,
     )
     assert.equal(article.includes('og:description'), false)
-    assert.match(article, /<h1 class="c-post__title">The Power of Reduce<\/h1>/)
+    assert.match(article, /<h1 class="c-post__title[^"]*">The Power of Reduce<\/h1>/)
+    assert.match(article, /href="\/assets\/app\/styles\/public\/markdown\.css"/)
     assert.match(article, /class="language-js"/)
     assert.match(article, /class="token keyword"/)
     assert.match(article, /8 min read/)
@@ -118,7 +127,7 @@ describe('root controller', () => {
     assert.equal(tag.status, 200)
     assert.match(
       vue,
-      /<h1 class="tag__title">Posts tagged with <span class="tag__tag">vue<\/span><\/h1>/,
+      /<h1 class="tag__title[^"]*">Posts tagged with <span class="tag__tag[^"]*">vue<\/span><\/h1>/,
     )
     assert.match(
       vue,
@@ -154,9 +163,12 @@ describe('root controller', () => {
     assert.match(penBody, /class="codepen"/)
     assert.match(
       penBody,
-      /<script async src="https:\/\/static\.codepen\.io\/assets\/embed\/ei\.js"><\/script>/,
+      /<script async src="https:\/\/cpwebassets\.codepen\.io\/assets\/embed\/ei\.js"><\/script>/,
     )
-    assert.match(penBody, /src="\/images\/post\/progressively-enhanced-form-validation\//)
+    assert.match(
+      penBody,
+      /src="\/assets\/app\/images\/public\/post\/progressively-enhanced-form-validation\//,
+    )
   })
 
   it('the resume renders work experience with a nested list', async () => {
@@ -169,8 +181,9 @@ describe('root controller', () => {
     assert.match(body, /name="description" content="Matt Brophy&#39;s Resume"/)
     assert.match(body, /href="https:\/\/shopify\.engineering\/"/)
     assert.match(body, /href="https:\/\/reactrouter\.com\/how-to\/pre-rendering"/)
-    assert.match(body, /<ul class="resume__job-details-nested">/)
-    assert.match(body, /src="\/images\/headshot\.jpg"/)
+    assert.match(body, /<ul class="resume__job-details-nested[^"]*">/)
+    assert.match(body, /src="\/assets\/app\/images\/public\/headshot\.jpg"/)
+    assert.equal(body.includes('markdown.css'), false)
     assert.match(body, /href="mailto:matt@brophy\.org"/)
     assert.match(body, /href="\/"/)
     assert.match(body, /href="https:\/\/github\.com\/brophdawg11"/)
@@ -183,7 +196,8 @@ describe('root controller', () => {
 
     assert.equal(response.status, 404)
     assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
-    assert.match(html, /<div class="c-not-found">\s*<h1>Not found<\/h1>/)
+    assert.match(html, /<div class="c-not-found[^"]*">\s*<h1>Not found<\/h1>/)
+    assert.equal(html.includes('markdown.css'), false)
     assert.equal(html.includes('>Home</a>'), false)
     assert.match(html, /href="\/"/)
     assert.match(html, /<script type="module"/)

@@ -9,9 +9,8 @@ import { siteBase } from './site-base.ts'
 const publicDir = path.resolve('public')
 
 /**
- * Serves `public/` at `/` in dev and at `SITE_BASE` in the preview build.
- * `staticFiles` has no mount prefix, and the asset server's `basePath` does
- * not cover favicon, stylesheet, or image URLs.
+ * Serves `public/favicon.ico` at `/` in dev and at `SITE_BASE` on the preview.
+ * `staticFiles` has no mount prefix. Stylesheets and images go through the asset server.
  */
 export function publicFiles(): Middleware {
   return async (context, next) => {

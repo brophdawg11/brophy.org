@@ -1,7 +1,30 @@
+import { css } from 'remix/component'
 import type { Handle } from 'remix/component'
 
 import type { Post } from '../posts.ts'
 import { withBase } from '../site-base.ts'
+
+const meta = css({
+  lineHeight: '1.5em',
+  fontStyle: 'italic',
+  '@media (min-width: 768px)': { lineHeight: '1em' },
+})
+
+const divider = css({ padding: '0 5px' })
+
+const divider2 = css({
+  display: 'none',
+  padding: '0 5px',
+  '@media (min-width: 768px)': { display: 'inline' },
+})
+
+const metaBreak = css({
+  '@media (min-width: 768px)': { display: 'none' },
+})
+
+const tagLink = css({
+  '&:not(:last-child):after': { content: "', '" },
+})
 
 export function PostMeta(handle: Handle<{ post: Post }>) {
   return () => {
@@ -9,20 +32,18 @@ export function PostMeta(handle: Handle<{ post: Post }>) {
     let external = post.crossPostUrl != null
 
     return (
-      <p class="post-meta">
-        <span title={post.displayDate} class="c-meta__date">
-          {post.displayDate}
-        </span>
-        <span class="post-meta__divider1">|</span>
+      <p mix={meta}>
+        <span title={post.displayDate}>{post.displayDate}</span>
+        <span mix={divider}>|</span>
         {external ? null : (
           <>
             <span>{post.readingTime}</span>
-            <br class="post-meta__br" />
-            <span class="post-meta__divider2">|</span>
+            <br mix={metaBreak} />
+            <span mix={divider2}>|</span>
           </>
         )}
         {post.tags.map((tag) => (
-          <span key={tag} class="post-meta__link">
+          <span key={tag} mix={tagLink}>
             <a href={withBase(`/tag/${tag}`)} title={tag}>
               {tag}
             </a>

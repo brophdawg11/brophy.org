@@ -1,6 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
+import { imageHref } from './images.ts'
 import { getPostPage, getPublishedPosts, prefixSitePaths, renderPostMarkdown } from './posts.ts'
 
 const publishedSlugs = [
@@ -109,8 +110,8 @@ describe('published posts', () => {
       '<a href="/post/async-loading-patterns-in-vue#dynamic-vuex-modules">x</a>',
     )
     assert.equal(
-      prefixSitePaths('<img src="/images/post/example.png">'),
-      '<img src="/images/post/example.png">',
+      prefixSitePaths('<img src="/images/logo.png">'),
+      `<img src="${imageHref('/images/logo.png')}">`,
     )
   })
 })

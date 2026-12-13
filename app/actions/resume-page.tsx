@@ -1,10 +1,105 @@
+import { css } from 'remix/component'
 import type { Handle, RemixNode } from 'remix/component'
 import { unsafeHTML } from 'remix/component'
 
+import { imageHref } from '../images.ts'
 import { inlineMarkdown, resumeData } from '../resume.ts'
 import { withBase } from '../site-base.ts'
 import { Document } from './document.tsx'
 import { Shell } from './shell.tsx'
+
+const centered = css({
+  width: '100%',
+  maxWidth: '1000px',
+  minHeight: '100vh',
+  margin: '0 auto',
+})
+
+const resume = css({
+  '& li': { lineHeight: '125%', paddingBottom: '5px' },
+  '& em': { fontStyle: 'italic' },
+})
+
+const header = css({
+  display: 'grid',
+  gridTemplateColumns: '1fr',
+  borderBottom: '2px solid var(--orange)',
+  padding: '15px',
+  '@media (min-width: 768px)': { gridTemplateColumns: '2fr 10fr 3fr' },
+  '@media print': { fontSize: '95%', padding: 0 },
+})
+
+const headshot = css({
+  display: 'none',
+  '@media (min-width: 768px)': { display: 'block' },
+  '@media print': { display: 'none', marginRight: 0 },
+})
+
+const headshotImg = css({
+  width: '75%',
+  height: 'auto',
+  borderRadius: '50%',
+})
+
+const info = css({
+  textAlign: 'center',
+  '@media (min-width: 768px)': { textAlign: 'left' },
+})
+
+const contact = css({
+  textAlign: 'center',
+  lineHeight: '1.5em',
+  '@media (min-width: 768px)': { textAlign: 'right' },
+})
+
+const main = css({
+  padding: '0 0.5em',
+  '@media (min-width: 768px)': { padding: '0 20px' },
+})
+
+const section = css({
+  display: 'grid',
+  gridTemplateColumns: '1fr',
+  padding: '10px 0',
+  '@media (min-width: 768px)': { gridTemplateColumns: '1fr 3fr' },
+  '&:not(:first-child)': { borderTop: '1px solid var(--grey)' },
+})
+
+const sectionTitle = css({
+  fontStyle: 'italic',
+  color: 'var(--orange)',
+})
+
+const subtitle = css({
+  lineHeight: '1.4em',
+  fontSize: '0.8em',
+  fontStyle: 'italic',
+  marginTop: '10px',
+  color: 'var(--darkgrey)',
+})
+
+const skills = css({
+  listStyleType: 'none',
+  lineHeight: '1.25em',
+})
+
+const experience = css({ listStyleType: 'none' })
+
+const discList = css({
+  listStyleType: 'disc',
+  listStylePosition: 'outside',
+  padding: '5px 0 4px 20px',
+})
+
+const nestedDetails = css({
+  listStyleType: 'circle',
+  listStylePosition: 'outside',
+  padding: '5px 0 4px 20px',
+})
+
+const nestedLine = css({ listStyleType: 'none' })
+
+const education = css({ listStyleType: 'none' })
 
 export function ResumePage() {
   let data = resumeData
@@ -16,17 +111,17 @@ export function ResumePage() {
       canonicalPath="/resume"
     >
       <Shell>
-        <div class="content-centered">
-          <div class="resume">
-            <div class="resume__header">
-              <div class="resume__headshot">
-                <img class="resume__headshot-img" src={withBase(data.headshot)} alt={data.name} />
+        <div mix={centered}>
+          <div mix={resume}>
+            <div mix={header}>
+              <div mix={headshot}>
+                <img mix={headshotImg} src={imageHref(data.headshot)} alt={data.name} />
               </div>
-              <div class="resume__info">
-                <h1 class="resume__name">{data.name}</h1>
-                <h2 class="resume__title">{data.title}</h2>
+              <div mix={info}>
+                <h1>{data.name}</h1>
+                <h2>{data.title}</h2>
               </div>
-              <div class="resume__contact">
+              <div mix={contact}>
                 {data.location}
                 <br />
                 <a href={`mailto:${data.email}`} title={data.email}>
@@ -45,30 +140,30 @@ export function ResumePage() {
                 </a>
               </div>
             </div>
-            <div class="resume__main">
+            <div mix={main}>
               <ResumeSection title="Key Skills">
-                <ul class="resume__skills">
+                <ul mix={skills}>
                   {data.skills.map((group) => (
                     <li key={group.title}>
-                      <p class="resume__subtitle">{group.title}:</p>
+                      <p mix={subtitle}>{group.title}:</p>
                       <p>{group.skills.join(', ')}</p>
                     </li>
                   ))}
                 </ul>
               </ResumeSection>
               <ResumeSection title="Work Experience">
-                <ul class="resume__experience">
+                <ul mix={experience}>
                   {data.jobs.map((job) => (
                     <li key={job.title}>
                       <h3 innerHTML={unsafeHTML(inlineMarkdown(job.title))} />
                       {job.subDetails.map((subDetail) => (
                         <p
                           key={subDetail}
-                          class="resume__subtitle"
+                          mix={subtitle}
                           innerHTML={unsafeHTML(inlineMarkdown(subDetail))}
                         />
                       ))}
-                      <ul class="resume__job-details">
+                      <ul class="resume__job-details" mix={discList}>
                         {job.details.map((detail, index) => (
                           <JobDetail key={index} detail={detail} />
                         ))}
@@ -78,11 +173,11 @@ export function ResumePage() {
                 </ul>
               </ResumeSection>
               <ResumeSection title="Education">
-                <ul class="resume__education">
+                <ul mix={education}>
                   {data.education.map((school) => (
                     <li key={school.title}>
                       <h3>{school.title}</h3>
-                      <ul class="resume__education-list">
+                      <ul mix={discList}>
                         {school.details.map((detail) => (
                           <li key={detail}>{detail}</li>
                         ))}
@@ -101,9 +196,9 @@ export function ResumePage() {
 
 function ResumeSection(handle: Handle<{ title: string; children?: RemixNode }>) {
   return () => (
-    <section class="resume-section">
-      <h2 class="resume-section__title">{handle.props.title}</h2>
-      <div class="resume-section__content">{handle.props.children}</div>
+    <section mix={section}>
+      <h2 mix={sectionTitle}>{handle.props.title}</h2>
+      <div>{handle.props.children}</div>
     </section>
   )
 }
@@ -113,21 +208,17 @@ function JobDetail(handle: Handle<{ detail: string | string[] }>) {
     let { detail } = handle.props
     if (Array.isArray(detail)) {
       return (
-        <li class="resume__job-details-line is-nested">
-          <ul class="resume__job-details-nested">
+        <li mix={nestedLine}>
+          <ul class="resume__job-details-nested" mix={nestedDetails}>
             {detail.map((line) => (
-              <li
-                key={line}
-                class="resume__job-details-line-nested"
-                innerHTML={unsafeHTML(inlineMarkdown(line))}
-              />
+              <li key={line} innerHTML={unsafeHTML(inlineMarkdown(line))} />
             ))}
           </ul>
         </li>
       )
     }
     return (
-      <li class="resume__job-details-line">
+      <li>
         <span innerHTML={unsafeHTML(inlineMarkdown(detail))} />
       </li>
     )

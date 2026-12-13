@@ -9,6 +9,7 @@ import 'prismjs/components/prism-json.js'
 import 'prismjs/components/prism-markdown.js'
 import 'prismjs/components/prism-typescript.js'
 
+import { imageHref } from './images.ts'
 import { siteBase } from './site-base.ts'
 
 const postsDir = fileURLToPath(new URL('../posts/', import.meta.url))
@@ -73,15 +74,18 @@ export function isPublishedTag(tag: string): boolean {
 }
 
 /**
- * Prefix root-absolute URLs from markdown so the preview stays under `SITE_BASE`.
- * Page links stay slashless, matching the routes. A trailing slash on one of those
- * paths is removed so the crawl does not request a URL the router will not serve.
+ * Rewrite root-absolute URLs from markdown. Images become asset-server URLs.
+ * Page links stay slashless and pick up `SITE_BASE`. A trailing slash on one of
+ * those paths is removed so the crawl does not request a URL the router will not serve.
  */
 export function prefixSitePaths(html: string): string {
   return html.replaceAll(/(href|src)="\/(?!\/)([^"]*)"/g, (_match, attr: string, rest: string) => {
     let hashAt = rest.indexOf('#')
     let pathname = hashAt === -1 ? rest : rest.slice(0, hashAt)
     let hash = hashAt === -1 ? '' : rest.slice(hashAt)
+    if (pathname.startsWith('images/')) {
+      return `${attr}="${imageHref(`/${pathname}`)}${hash}"`
+    }
     if (/^(?:post\/[^/]+|tag\/[^/]+|posts|resume)\/$/.test(pathname)) {
       pathname = pathname.slice(0, -1)
     }
