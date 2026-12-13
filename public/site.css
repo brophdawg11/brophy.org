@@ -498,6 +498,10 @@ a:hover {
   padding-top: 1.5em;
 }
 
+.c-not-found {
+  text-align: center;
+}
+
 .c-home-logo {
   width: 75px;
   padding-bottom: 1em;
