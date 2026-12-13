@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // server.ts and hmr.ts are entries via package.json scripts.
+  // server.ts is an entry via the package.json scripts.
   "entry": [
     "app/router.ts",
     "app/actions/public/entry.ts",

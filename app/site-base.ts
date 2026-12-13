@@ -19,6 +19,11 @@ export function absoluteUrl(path: string): string {
   return `${siteOrigin}${siteBase}${normalized}`
 }
 
+/** Absolute URL for an href that already includes `SITE_BASE`, such as an asset URL. */
+export function originUrl(href: string): string {
+  return `${siteOrigin}${href}`
+}
+
 /** Drop `SITE_BASE` from a request pathname so `absoluteUrl` can add it back once. */
 export function withoutBase(pathname: string): `/${string}` {
   let path = pathname

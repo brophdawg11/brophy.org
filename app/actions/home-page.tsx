@@ -1,21 +1,48 @@
-import { withBase } from '../site-base.ts'
+import { css } from 'remix/component'
+
+import { imageHref } from '../images.ts'
 import { Document } from './document.tsx'
 import { Shell } from './shell.tsx'
+
+const homeBlock = css({
+  textAlign: 'center',
+  paddingTop: '1.5em',
+})
+
+const logo = css({
+  width: '75px',
+  paddingBottom: '1em',
+})
+
+const description = css({
+  padding: '1em',
+  lineHeight: '1.5em',
+})
+
+const dash = css({
+  display: 'inline',
+  '@media all and (min-width: 500px)': { display: 'none' },
+})
+
+const lineBreak = css({
+  display: 'none',
+  '@media all and (min-width: 500px)': { display: 'block' },
+})
 
 export function HomePage() {
   return () => (
     <Document canonicalPath="/">
       <Shell homepage>
-        <div class="c-home-content">
+        <div mix={homeBlock}>
           <img
-            src={withBase('/images/logo.png')}
-            class="c-home-logo"
+            src={imageHref('/images/logo.png')}
+            mix={logo}
             alt="Matt Brophy Logo"
             width="75"
             height="101"
           />
           <h1>Matt Brophy</h1>
-          <p class="c-home-description">
+          <p mix={description}>
             web developer
             <br />
             working on{' '}
@@ -27,10 +54,10 @@ export function HomePage() {
               shopify
             </a>
           </p>
-          <p class="c-home-description">
+          <p mix={description}>
             <span>enjoys sports, beer, coffee, and coding</span>
-            <span class="c-home-description-dash">&mdash;</span>
-            <br class="c-home-description-break" />
+            <span mix={dash}>&mdash;</span>
+            <br mix={lineBreak} />
             <span>order of preference depends on day and time</span>
           </p>
         </div>

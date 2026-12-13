@@ -4,6 +4,8 @@
 
 Use idiomatic Remix 3. This is the `remix` package, not React, React Router, or Remix 2.
 
+Simpler is better. When choosing between approaches, prefer the one with less code, tooling, and config, and remove machinery that isn't pulling its weight.
+
 Do not port JSX React components, hooks, loaders, actions, or route modules from `old/`. `old/` is a side-by-side reference for content and appearance. Rethink each page with the Remix 3 router (`app/routes.ts`, `app/router.ts`, controllers in `app/actions/`), Remix components, built-in modules, and web platform APIs.
 
 Read `node_modules/remix/INDEX.md` before using an unfamiliar API. Do not import from `old/`.
@@ -12,7 +14,7 @@ The installed guides win when they disagree with [`.agents/skills/remix/SKILL.md
 
 ## Frame navigation
 
-The site uses Remix 3 client-side frame navigation against the prerendered HTML. `app/actions/public/entry.ts` calls `run()`. After that boots, a same-origin click fetches the destination's prerendered page and swaps the top frame in the current document. There is no server at runtime. Navigation has to work under the `/brophy.org` base path on the GitHub Pages preview (`SITE_BASE=/brophy.org`). Clicking between pages on that preview must not do a full document reload. Without JavaScript, the same links still load the static HTML as a normal document navigation.
+The site uses Remix 3 client-side frame navigation against the prerendered HTML. `app/actions/public/entry.ts` calls `run()` when the browser can install multiple import maps. After that boots, a same-origin click fetches the destination's prerendered page and swaps the top frame in the current document. Browsers without that support never call `run()`, so links stay ordinary document navigations. Do not load the multiple-import-maps polyfill to cover them. There is no server at runtime. Navigation has to work under the `/brophy.org` base path on the GitHub Pages preview (`SITE_BASE=/brophy.org`). Clicking between pages on that preview must not do a full document reload in a browser that supports multiple import maps. Without JavaScript, the same links still load the static HTML as a normal document navigation.
 
 Do not replace this with `remix/spa`. That router runs in the browser and does not fetch the prerendered pages.
 

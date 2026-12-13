@@ -169,7 +169,7 @@ These are decisions, not leftovers. Issues implement them. [Open questions](#ope
 - Production build embeds the existing GA tag. Preview does not.
 - Footer on the new site says it is built with Remix and hosted on GitHub Pages. The preview is not on Fly, and the page is not a React app.
 - Share-on-Twitter is a normal link. The popup script goes away. The page works without JavaScript.
-- CodePen's embed script is a `<script async>` in the post document when the HTML contains `.codepen`. No client effect.
+- CodePen's embed script is a `<script async src="https://cpwebassets.codepen.io/assets/embed/ei.js">` in the post document when the HTML contains `.codepen`, so a full load still embeds. Frame navigation does not run that inserted script. After the top frame's `reloadStart` finishes, the client entry calls `window.__CPEmbed()` when `.codepen` nodes are present, loading the script once if a full load has not already done so.
 - Missing posts and unknown URLs share one HTML 404 in the site shell. The live missing-post 500 and the plaintext splat 404 both go away.
 - No new RSS or sitemap.
 
@@ -180,16 +180,17 @@ One package at the repo root, next to `old/`.
 Follow the starter and the routing guide, not the old `app/routes/*.tsx` files:
 
 - `app/routes.ts` is the URL contract. `get()` leaves and `routes.thing.href(...)` for every internal URL. No string paths scattered through components.
-- `app/router.ts` builds the router: asset server, `staticFiles` for `public/`, `render()` middleware, then `router.map`.
+- `app/router.ts` builds the router: asset server, `public/` for the favicon, `render()` middleware, then `router.map`.
 - Controllers in `app/actions/` return `context.render(...)`. Shared chrome is a Remix component that takes children, called by each action. There is no route-module layout and no `<Outlet>`.
-- `server.ts` exists for `pnpm dev` only.
+- `server.ts` exists for `pnpm dev` only. `pnpm dev` is `node --watch`. There is no HMR process.
 - Pages are documents that boot Remix 3's client frame runtime. `app/actions/public/entry.ts` calls `run()`. After that, a same-origin click fetches the destination's prerendered HTML and swaps the top frame in the current document. There is no server at runtime. This has to work under `SITE_BASE=/brophy.org` on the Pages preview: clicking between pages there must not do a full document reload. Without JavaScript, the same link is an ordinary document load. Do not switch this to `remix/spa`, which runs the router in the browser and does not fetch the prerendered pages. Named frames are not required. Do not add a second client router.
 - `SITE_BASE` is `''` in dev, CI, and the eventual production build. The Pages preview build sets `SITE_BASE=/brophy.org` (no trailing slash). Route patterns and asset URLs are prefixed with it. See [Prerender](#prerender).
 - `SITE_ORIGIN` defaults to `https://www.brophy.org`.
 - `NOINDEX=true` only on the preview build.
 - Posts stay markdown files in `posts/`. A build-time module reads them. Production dependencies for markdown and highlighting need Matt's approval in that PR (see `AGENTS.md`). Do not add cheerio, vague-time, or a React stack. Front matter and "first paragraph" can be small local code.
 - Resume content can stay a typed module. Render its markdown at render time. Do not convert it to React components.
-- Global CSS stays a stylesheet asset (the `:root` variables, reset, icon font, and page CSS). Remix `css()` is for a component's own rules. Do not rewrite the icon font.
+- `app/styles/public/site.css` is the shared stylesheet: variables, reset, icon font, and element defaults. A rule used in one component lives in that component's `css()` mixin. Post prose, code, and Prism styles are `app/styles/public/markdown.css`, linked only on pages that render markdown. Do not rewrite the icon font.
+- Images live in `app/images/public/` and are referenced with `getHref()`, so production URLs are fingerprinted. `public/` holds `favicon.ico` only.
 - `old/` is excluded from typecheck, lint, knip, and tests.
 
 `pnpm dev` serves the router at `/` with an empty base, for side-by-side comparison with the Fly site. `pnpm build` prerenders into `build/`.
@@ -214,7 +215,7 @@ The docs site does not use a published prerender API. `docs/site/scripts/prerend
 - Redirect statuses become a small HTML page with `meta http-equiv="refresh"` and `rel="canonical"`. Internal `Location`s are enqueued. We have no redirects to emit. Keep the behavior in the vendored crawler.
 - The crawler throws on any other non-OK response, which fails the prerender. That is what we want for a broken internal link.
 - Links come from `<a href>` and `<link rel="alternate">`, skipping `rel="nofollow"`, `#`, `mailto:`, `tel:`, `javascript:`, `data:`, and absolute `http(s)` or protocol-relative URLs. A `<meta name="robots">` or `googlebot` `noindex` or `nofollow` does not stop the crawl. Those directives are for search engines. The preview sets both, and the crawl still follows every internal link. Assets come from `<link href>`, `<script src>`, and `<img src>`.
-- `url()` inside CSS is not discovered. Copying `public/` covers images and the favicon. The icon font is inlined, so it does not need discovery.
+- `url()` inside CSS is not discovered. The icon font is inlined. Images and stylesheets are linked from the HTML, so the crawl fetches their fingerprinted asset URLs. `public/` is copied for the favicon.
 
 `writeResult()` preserves Remix hydration comments (`<!-- rmx:h:* -->`) while rewriting `.tsx` / `.jsx` / `.mts` script URLs to `.js`. Keep that. The prerendered HTML has to boot `run()` so a click fetches another prerendered page and swaps the top frame. Dropping the hydration comments, the module script, or the import map breaks that. Those URLs are prefixed with `SITE_BASE` like every other root-absolute URL.
 
@@ -225,12 +226,12 @@ Vendor `crawl.ts`, `utils.ts`, `html-parser.ts`, and `run.ts` into this repo (su
 Our script:
 
 - Deletes `build/` and prerenders into `build/`.
-- Copies `public/` first, then crawls, so `favicon.ico` and unlinked images exist even when no tag references them.
+- Copies `public/` first, then crawls. That covers `favicon.ico`. Stylesheets and images are crawled from the links in the rendered HTML.
 - Seeds the crawl at `${SITE_BASE}/` and spiders. New pages get picked up because the shell links to them. No hand-maintained path list.
 - Writes `.nojekyll` at the output root. GitHub Pages runs Jekyll otherwise, and Jekyll ignores paths that start with `_`. The docs site uses an `_assets` directory; we should not need one, and `.nojekyll` is still required.
 - Fetches one unknown URL outside the crawl, because a 404 would fail `crawl()`. Writes that HTML to `build/404.html`. GitHub Pages only treats a root file of that name as the site 404. `404/index.html` does not count. The response status during prerender can be 404; the file is what Pages serves, with its own 404 status.
 - Strips `SITE_BASE` off output paths. The preview router generates `/brophy.org/posts`, and the crawl would otherwise write `build/brophy.org/posts.html`. Pages already mounts the artifact at `/brophy.org/`, so the file must be `build/posts.html` while the HTML still says `href="/brophy.org/posts"`. An empty `SITE_BASE` writes the same paths and leaves hrefs at `/posts`.
-- Prefixes root-absolute URLs that come from markdown (`/images/...`, `/post/...`) with `SITE_BASE` in the rendered HTML. Do not rewrite the markdown files.
+- Rewrites markdown image URLs to asset-server hrefs, and prefixes other root-absolute markdown URLs (`/post/...`) with `SITE_BASE`. Do not rewrite the markdown files.
 
 `pnpm build` is this script. It closes the asset server when it finishes (`onFinally` in the docs script).
 
