@@ -9,7 +9,7 @@
   "options": {
     "typeAware": true
   },
-  "ignorePatterns": ["old/**", "build/**", "dist/**"],
+  "ignorePatterns": ["build/**", "dist/**"],
   "rules": {},
   "overrides": [
     {

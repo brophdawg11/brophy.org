@@ -37,7 +37,6 @@ if (typeof filePath !== 'string' || filePath === '' || !existsSync(filePath)) {
 let relative = path.relative(process.cwd(), filePath)
 if (relative.startsWith('..') || path.isAbsolute(relative)) process.exit(0)
 if (
-  relative.startsWith('old/') ||
   relative.startsWith('.agents/') ||
   relative.startsWith('node_modules/') ||
   relative.startsWith('build/') ||
