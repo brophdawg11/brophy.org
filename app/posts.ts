@@ -223,7 +223,7 @@ function displayDate(postDate: string): string {
   let match = /^(\d{4})-(\d{2})-(\d{2})/.exec(postDate)
   let year = match?.[1]
   let month = Number(match?.[2])
-  let day = match?.[3]
+  let day = Number(match?.[3])
   let monthName = MONTHS[month - 1]
   if (!year || !day || !monthName) throw new Error(`bad postDate: ${postDate}`)
   return `${monthName} ${day}, ${year}`

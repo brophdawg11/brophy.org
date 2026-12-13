@@ -59,6 +59,7 @@ describe('published posts', () => {
     let posts = getPublishedPosts()
     let future = posts.find((post) => post.slug === 'future-flags')
     let vue = posts.find((post) => post.slug === 'a-look-inside-vues-change-detection')
+    let remix = posts.find((post) => post.slug === 'react-routering-remix')
 
     assert.equal(future?.crossPostUrl, 'https://remix.run/blog/future-flags')
     assert.equal(
@@ -66,6 +67,7 @@ describe('published posts', () => {
       'At Remix, we know first-hand just how painful it can be to go through a major version upgrade. Especially for something as foundational to your application as the framework or router it\'s built on. We want to do our very best to provide you a best-in-class upgrade experience -- let\'s talk about <strong>"Future Flags"</strong>.',
     )
     assert.equal(vue?.displayDate, 'Nov 15, 2017')
+    assert.equal(remix?.displayDate, 'Nov 2, 2022')
     assert.equal(vue?.readingTime, '10 min read')
     assert.equal(vue?.permalink, '/post/a-look-inside-vues-change-detection')
   })
