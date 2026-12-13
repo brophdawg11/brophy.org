@@ -258,7 +258,7 @@ Mirror `brophdawg11/photos`, flattened to one package. Drop the Python engine, u
 | --- | --- |
 | Package manager | pnpm `12.29.0`, `packageManager` field, `engines.node` `>=24.3.0` (Remix 3.3's floor, same as photos). `scripts/ensure-pnpm.mjs` as `preinstall`. |
 | `pnpm check` | `format:check`, then lint (`oxlint --type-aware --deny-warnings --format=agent` and `knip`), then `tsc --noEmit`, then `remix test`, then `pnpm build`. |
-| Lefthook | `lefthook.yml` pre-commit runs `pnpm check`. `prepare` runs `scripts/install-lefthook.mjs`, which skips when `core.hooksPath` is already set and does not pass `--force`. |
+| Gates | CI (`.github/workflows/ci.yml`, status check `CI / check`) is the required merge gate and runs `pnpm check`. `.githooks/pre-commit` checks staged files with oxfmt and oxlint and does not auto-fix. `.githooks/pre-push` runs `pnpm check`. `prepare` points `core.hooksPath` at `.githooks` only when it is unset. Cursor hooks in `.cursor/hooks.json` format a file after an agent edit and run `pnpm check` when the agent stops. |
 | Oxlint | Categories correctness, suspicious, and perf. `app/**/*.ts(x)` except tests: `max-lines` 500, `complexity` 15. No photo-specific `no-restricted-imports`. |
 | Oxfmt | No semicolons, single quotes, width 100. Ignore `**/*.md`. |
 | TypeScript | `strict`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `jsx` `react-jsx`, `jsxImportSource` `remix/component`. Exclude `old/` and `build/`. |

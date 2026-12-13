@@ -1,5 +1,0 @@
-# Same gate as CI. Installs on `pnpm install` via the root `prepare` script.
-pre-commit:
-  commands:
-    check:
-      run: pnpm check
