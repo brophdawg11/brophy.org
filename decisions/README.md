@@ -13,4 +13,5 @@ Append-only records of choices that are easy to undo in the wrong direction. Cop
 | [0007](0007-dev-gates.md) | Accepted. Git hooks and Cursor hooks replace lefthook. CI stays the merge gate. |
 | [0008](0008-drop-old-site.md) | Accepted. The previous site is the `rrv7-fly` tag. |
 | [0009](0009-drop-site-base.md) | Accepted. No `SITE_BASE`. The site is served at the domain root. |
-| [0010](0010-system-dark-mode.md) | Accepted. Dark mode follows the system setting. |
+| [0010](0010-system-dark-mode.md) | Accepted. Dark mode follows the system setting. The logo invert is superseded by 0011. |
+| [0011](0011-vector-logo.md) | Accepted. The home logo is an inline SVG. Social cards and the favicon fallback are rasters of that glyph. |

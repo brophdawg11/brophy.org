@@ -68,7 +68,9 @@ export function Document(handle: Handle<DocumentProps>) {
               <meta name="twitter:url" content={canonical} />
             </>
           ) : null}
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
           <link rel="icon" href="/favicon.ico" />
+          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="stylesheet" href={siteCssHref} />
           {markdown ? <link rel="stylesheet" href={markdownCssHref} /> : null}
           {head}

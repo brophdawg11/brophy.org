@@ -7,7 +7,8 @@ import { createFileResponse } from 'remix/response/file'
 const publicDir = path.resolve('public')
 
 /**
- * Serves `public/favicon.ico`. Stylesheets and images go through the asset server.
+ * Serves files in `public/`, including the favicons.
+ * Stylesheets and images go through the asset server.
  */
 export function publicFiles(): Middleware {
   return async (context, next) => {
