@@ -172,12 +172,36 @@ function extractAssetPaths(elements: HTMLElement[], baseUrl: string): string[] {
     .filter((el) => (el.name === 'script' || el.name === 'img') && el.getAttribute('src'))
     .map((el) => el.getAttribute('src'))
 
-  return [...linkAttrs, ...srcAttrs]
+  let linked = [...linkAttrs, ...srcAttrs]
     .filter((href): href is string => href != null)
     .filter((href) => !isNonNavigable(href))
     .filter(isRelativeUrl)
     .map((href) => resolveHref(href, baseUrl))
-    .filter((href): href is string => href != null)
+
+  // The home logo is inline, so the social image is only named on these meta tags.
+  let socialImages = elements
+    .filter((el) => el.name === 'meta' && isSocialImage(el.getAttribute('name')))
+    .map((el) => socialImagePath(el.getAttribute('content')))
+
+  return [...linked, ...socialImages].filter((href): href is string => href != null)
+}
+
+function isSocialImage(name: string | null): boolean {
+  return name === 'image' || name === 'og:image' || name === 'twitter:image'
+}
+
+/** A root-absolute or absolute URL for a fingerprinted file under `/assets/`. */
+function socialImagePath(href: string | null): string | null {
+  if (!href || isNonNavigable(href)) return null
+  let pathname = href.startsWith('/') ? href : null
+  if (!pathname) {
+    try {
+      pathname = new URL(href).pathname
+    } catch {
+      return null
+    }
+  }
+  return pathname.startsWith('/assets/') ? pathname : null
 }
 
 function extractLinkPaths(elements: HTMLElement[], baseUrl: string): string[] {

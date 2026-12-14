@@ -42,6 +42,9 @@ describe('root controller', () => {
       html,
       /name="twitter:image" content="https:\/\/www\.brophy\.org\/assets\/app\/images\/public\/logo\.png"/,
     )
+    assert.match(html, /rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/)
+    assert.match(html, /rel="icon" href="\/favicon\.ico"/)
+    assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/)
     assert.match(html, /href="\/assets\/app\/styles\/public\/site\.css"/)
     assert.equal(html.includes('markdown.css'), false)
     assert.match(html, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-6VHREDE1NE"/)

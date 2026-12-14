@@ -6,7 +6,7 @@ Accepted.
 
 ## Superseded by
 
-None.
+The logo invert is superseded by [0011](0011-vector-logo.md). Dark mode still follows the system setting.
 
 ## Context
 

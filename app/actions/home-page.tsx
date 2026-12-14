@@ -1,6 +1,6 @@
 import { css } from 'remix/component'
 
-import { imageHref } from '../images.ts'
+import { logoPath } from '../logo.ts'
 import { Document } from './document.tsx'
 import { Shell } from './shell.tsx'
 
@@ -14,18 +14,17 @@ export function HomePage() {
     <Document canonicalPath="/">
       <Shell homepage>
         <div mix={css({ textAlign: 'center', paddingTop: '1.5em' })}>
-          <img
-            src={imageHref('/images/logo.png')}
-            mix={css({
-              width: '75px',
-              paddingBottom: '1em',
-              // Black glyph on a transparent background.
-              '@media screen and (prefers-color-scheme: dark)': { filter: 'invert(1)' },
-            })}
-            alt="Matt Brophy Logo"
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="-4 -4 108 122"
             width="75"
             height="101"
-          />
+            role="img"
+            aria-label="Matt Brophy Logo"
+            mix={css({ width: '75px', height: '101px', paddingBottom: '1em' })}
+          >
+            <path fill="currentColor" d={logoPath} />
+          </svg>
           <h1>Matt Brophy</h1>
           <p mix={description}>
             web developer

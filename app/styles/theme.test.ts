@@ -100,11 +100,14 @@ describe('color scheme', () => {
     assert.match(darkMedia(markdownCss), /\.token\.namespace\s*\{[^}]*opacity:\s*1/)
   })
 
-  it('inverts the black logo on a dark screen and adds no theme toggle', async () => {
+  it('draws the logo in the text color and adds no theme toggle', async () => {
     let response = await router.fetch(new URL(routes.home.href(), 'http://localhost'))
     let html = await response.text()
-    assert.match(html, /@media screen and \(prefers-color-scheme: dark\)/)
-    assert.match(html, /filter:\s*invert\(1\)/)
+    assert.match(html, /viewBox="-4 -4 108 122"/)
+    assert.match(html, /fill="currentColor"/)
+    assert.match(html, /aria-label="Matt Brophy Logo"/)
+    assert.equal(/<img[^>]+logo\.png/.test(html), false)
+    assert.equal(html.includes('invert(1)'), false)
     assert.equal(html.includes('localStorage'), false)
     assert.equal(/theme/i.test(html), false)
   })

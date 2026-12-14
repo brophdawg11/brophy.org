@@ -63,6 +63,24 @@ describe('crawl', () => {
     assert.equal(script.includes('.tsx'), false)
   })
 
+  it('writes a social image named by an absolute og:image URL', async () => {
+    let routes = route({
+      home: '/',
+      logo: get('/assets/logo.png'),
+    })
+    let router = createRouter()
+    router.get(routes.home, () =>
+      html(
+        '<html><head><meta name="og:image" content="https://www.brophy.org/assets/logo.png" /></head><body><h1>Home</h1></body></html>',
+      ),
+    )
+    router.get(routes.logo, () => new Response('png', { headers: { 'content-type': 'image/png' } }))
+
+    let outputDir = await fs.mkdtemp(path.join(os.tmpdir(), 'brophy-crawl-'))
+    await prerender(router, { outputDir, paths: ['/'] })
+    assert.equal(await fs.readFile(path.join(outputDir, 'assets/logo.png'), 'utf8'), 'png')
+  })
+
   it('follows internal links on a page with a robots noindex, nofollow meta', async () => {
     let routes = route({ home: '/', posts: get('/posts/') })
     let router = createRouter()
@@ -165,6 +183,8 @@ describe('app prerender', () => {
     assert.match(notFound, /href="\/"/)
     await fs.stat(path.join(outputDir, '.nojekyll'))
     await fs.stat(path.join(outputDir, 'favicon.ico'))
+    await fs.stat(path.join(outputDir, 'favicon.svg'))
+    await fs.stat(path.join(outputDir, 'apple-touch-icon.png'))
     let logo = /(\/assets\/app\/images\/public\/logo\.@[^"]+\.png)/.exec(index)
     assert.ok(logo?.[1])
     await fs.stat(path.join(outputDir, logo[1].slice(1)))
