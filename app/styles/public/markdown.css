@@ -1,3 +1,21 @@
+:root {
+  --inline-code-bg: #f8f8f8;
+  --inline-code-shadow: black;
+  --prism-fg: #000;
+  --prism-bg: #f5f2f0;
+  --prism-shadow: #fff;
+  --prism-selection: #b3d4fc;
+  --prism-comment: #708090;
+  --prism-punctuation: #999;
+  --prism-tag: #905;
+  --prism-string: #690;
+  --prism-operator: #9a6e3a;
+  --prism-operator-bg: hsla(0, 0%, 100%, 0.5);
+  --prism-keyword: #07a;
+  --prism-function: #dd4a68;
+  --prism-regex: #e90;
+}
+
 .c-post__content {
   font-size: 1.15em;
   line-height: 1.75em;
@@ -93,7 +111,7 @@
   margin: 0;
   padding: 0.5rem;
   font-size: 0.9rem;
-  background: #fafafa;
+  background: var(--offwhite);
 }
 
 @media screen and (min-width: 768px) {
@@ -108,8 +126,8 @@
   font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
   padding: 0 3px;
   font-size: 0.9em;
-  background-color: #f8f8f8; /* Specific for accessibility */
-  box-shadow: inset black 0px 0px 4px -2px;
+  background-color: var(--inline-code-bg); /* Specific for accessibility */
+  box-shadow: inset var(--inline-code-shadow) 0px 0px 4px -2px;
   border-radius: 5px;
 }
 
@@ -193,9 +211,9 @@
 https://prismjs.com/download.html#themes=prism&languages=markup+css+clike+javascript */
 code[class*='language-'],
 pre[class*='language-'] {
-  color: #000;
+  color: var(--prism-fg);
   background: 0 0;
-  text-shadow: 0 1px #fff;
+  text-shadow: 0 1px var(--prism-shadow);
   font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
   font-size: 1em;
   text-align: left;
@@ -217,14 +235,14 @@ code[class*='language-']::-moz-selection,
 pre[class*='language-'] ::-moz-selection,
 pre[class*='language-']::-moz-selection {
   text-shadow: none;
-  background: #b3d4fc;
+  background: var(--prism-selection);
 }
 code[class*='language-'] ::selection,
 code[class*='language-']::selection,
 pre[class*='language-'] ::selection,
 pre[class*='language-']::selection {
   text-shadow: none;
-  background: #b3d4fc;
+  background: var(--prism-selection);
 }
 @media print {
   code[class*='language-'],
@@ -239,7 +257,7 @@ pre[class*='language-'] {
 }
 :not(pre) > code[class*='language-'],
 pre[class*='language-'] {
-  background: #f5f2f0;
+  background: var(--prism-bg);
 }
 :not(pre) > code[class*='language-'] {
   padding: 0.1em;
@@ -250,10 +268,10 @@ pre[class*='language-'] {
 .token.comment,
 .token.doctype,
 .token.prolog {
-  color: #708090;
+  color: var(--prism-comment);
 }
 .token.punctuation {
-  color: #999;
+  color: var(--prism-punctuation);
 }
 .token.namespace {
   opacity: 0.7;
@@ -265,7 +283,7 @@ pre[class*='language-'] {
 .token.property,
 .token.symbol,
 .token.tag {
-  color: #905;
+  color: var(--prism-tag);
 }
 .token.attr-name,
 .token.builtin,
@@ -273,29 +291,29 @@ pre[class*='language-'] {
 .token.inserted,
 .token.selector,
 .token.string {
-  color: #690;
+  color: var(--prism-string);
 }
 .language-css .token.string,
 .style .token.string,
 .token.entity,
 .token.operator,
 .token.url {
-  color: #9a6e3a;
-  background: hsla(0, 0%, 100%, 0.5);
+  color: var(--prism-operator);
+  background: var(--prism-operator-bg);
 }
 .token.atrule,
 .token.attr-value,
 .token.keyword {
-  color: #07a;
+  color: var(--prism-keyword);
 }
 .token.class-name,
 .token.function {
-  color: #dd4a68;
+  color: var(--prism-function);
 }
 .token.important,
 .token.regex,
 .token.variable {
-  color: #e90;
+  color: var(--prism-regex);
 }
 .token.bold,
 .token.important {
@@ -306,4 +324,36 @@ pre[class*='language-'] {
 }
 .token.entity {
   cursor: help;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --inline-code-bg: #0c0a08;
+    --inline-code-shadow: #fafafa;
+    --prism-fg: #fafafa;
+    --prism-bg: #0c0a08;
+    --prism-shadow: transparent;
+    --prism-selection: #243e5c;
+    --prism-comment: #8f8a84;
+    --prism-punctuation: #d4cdc3;
+    --prism-tag: #ff7eb3;
+    --prism-string: #9ed67a;
+    --prism-operator: #e6b07a;
+    --prism-operator-bg: transparent;
+    --prism-keyword: #6ec8f0;
+    --prism-function: #ff9b8a;
+    --prism-regex: #f5d76e;
+  }
+
+  /* 0.7 opacity blends the token color into the background. */
+  .token.namespace {
+    opacity: 1;
+  }
+
+  code[class*='language-'] ::selection,
+  code[class*='language-']::-moz-selection,
+  pre[class*='language-'] ::selection,
+  pre[class*='language-']::selection {
+    color: var(--prism-fg);
+  }
 }
