@@ -13,6 +13,7 @@
     --transition-duration: 200ms;
 
     /* Colors */
+    color-scheme: light dark;
     --white: white;
     --offwhite: #fafafa;
     --offblack: #181818;
@@ -28,6 +29,27 @@
 
     /* Misc */
     --base-link-unit: 0.5em;
+  }
+
+  /* Screen only. Print keeps the light values above. */
+  @media screen and (prefers-color-scheme: dark) {
+    :root {
+      --offwhite: #181614;
+      --offblack: #fafafa;
+      --darkgrey: #c2b8ac;
+      --grey: #8a8178;
+      --lightgrey: #0c0a08;
+      --orange: #c9710d;
+    }
+
+    html {
+      background-color: var(--offwhite);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+    }
   }
 
   /* ===== CSS Reset ===== */
@@ -340,6 +362,10 @@
   }
 
   @media print {
+    :root {
+      color-scheme: light;
+    }
+
     html,
     body {
       font-size: 95%;

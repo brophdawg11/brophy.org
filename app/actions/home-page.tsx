@@ -16,7 +16,12 @@ export function HomePage() {
         <div mix={css({ textAlign: 'center', paddingTop: '1.5em' })}>
           <img
             src={imageHref('/images/logo.png')}
-            mix={css({ width: '75px', paddingBottom: '1em' })}
+            mix={css({
+              width: '75px',
+              paddingBottom: '1em',
+              // Black glyph on a transparent background.
+              '@media screen and (prefers-color-scheme: dark)': { filter: 'invert(1)' },
+            })}
             alt="Matt Brophy Logo"
             width="75"
             height="101"
