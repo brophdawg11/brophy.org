@@ -51,12 +51,6 @@ export function Shell(handle: Handle<{ children?: RemixNode; homepage?: boolean 
               external
             />
             <CircleAnchor
-              href="https://www.instagram.com/brophdawg11"
-              icon="instagram"
-              title="Instagram"
-              external
-            />
-            <CircleAnchor
               href="https://www.twitter.com/brophdawg11"
               icon="twitter"
               title="Twitter"
@@ -65,7 +59,7 @@ export function Shell(handle: Handle<{ children?: RemixNode; homepage?: boolean 
           </nav>
           <div>
             <p mix={footerLine}>
-              built with <ExternalLink href="https://remix.run/">remix</ExternalLink>
+              built with <ExternalLink href="https://remix.run/">remix 3</ExternalLink>
             </p>
             <p mix={footerLine}>
               stored in{' '}
