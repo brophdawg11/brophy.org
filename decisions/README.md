@@ -15,3 +15,4 @@ Append-only records of choices that are easy to undo in the wrong direction. Cop
 | [0009](0009-drop-site-base.md) | Accepted. No `SITE_BASE`. The site is served at the domain root. |
 | [0010](0010-system-dark-mode.md) | Accepted. Dark mode follows the system setting. The logo invert is superseded by 0011. |
 | [0011](0011-vector-logo.md) | Accepted. The home logo is an inline SVG. Social cards and the favicon fallback are rasters of that glyph. |
+| [0012](0012-tag-pages-noindex.md) | Accepted. Tag pages are `noindex, follow`. |

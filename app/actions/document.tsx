@@ -28,6 +28,8 @@ export interface DocumentProps {
   socialTitle?: string
   /** Loads markdown.css. Set on pages that render post HTML. */
   markdown?: boolean
+  /** Tag listings. Search engines follow the post links and do not index the page. */
+  noindex?: boolean
 }
 
 export function Document(handle: Handle<DocumentProps>) {
@@ -40,9 +42,11 @@ export function Document(handle: Handle<DocumentProps>) {
       canonicalPath = '/',
       socialTitle,
       markdown = false,
+      noindex = false,
     } = handle.props
     let { href, importMap, preloads } = scriptEntry
-    let noindex = process.env.NOINDEX === 'true'
+    let blockCrawlers = process.env.NOINDEX === 'true'
+    let robots = blockCrawlers ? 'noindex, nofollow' : noindex ? 'noindex, follow' : null
     let canonical = absoluteUrl(canonicalPath)
 
     return (
@@ -52,7 +56,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>{title}</title>
           <meta name="description" content={description} />
-          {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
+          {robots ? <meta name="robots" content={robots} /> : null}
           <link rel="canonical" href={canonical} />
           <meta name="og:site_name" content="brophy.org" />
           <meta name="twitter:card" content="summary" />
@@ -81,7 +85,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <script type="module" src={href}></script>
         </head>
         <body>
-          {noindex ? null : (
+          {blockCrawlers ? null : (
             <>
               <script async src={`https://www.googletagmanager.com/gtag/js?id=${gtagId}`} />
               <script innerHTML={unsafeHTML(gtagConfig)} />

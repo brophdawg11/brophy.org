@@ -12,7 +12,7 @@ export function TagPage(handle: Handle<{ tag: string }>) {
     let posts = getPublishedPosts().filter((post) => post.tags.includes(tag))
 
     return (
-      <Document canonicalPath={`/tag/${tag}`} markdown>
+      <Document canonicalPath={`/tag/${tag}`} markdown noindex>
         <Shell>
           <div>
             <h1
