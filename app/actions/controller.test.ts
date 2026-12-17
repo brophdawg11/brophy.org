@@ -62,6 +62,11 @@ describe('root controller', () => {
       assert.equal(html.includes('googletagmanager'), false)
       assert.equal(html.includes('google-analytics'), false)
       assert.equal(html.includes('G-6VHREDE1NE'), false)
+
+      let tag = await router.fetch(new URL(routes.tag.href({ tag: 'vuex' }), 'http://localhost'))
+      let tagHtml = await tag.text()
+      assert.match(tagHtml, /<meta name="robots" content="noindex, nofollow"\s*\/>/)
+      assert.equal(tagHtml.includes('noindex, follow'), false)
     } finally {
       if (previous === undefined) delete process.env.NOINDEX
       else process.env.NOINDEX = previous
@@ -85,6 +90,27 @@ describe('root controller', () => {
     assert.equal(html.includes('Using ViewModels'), false)
     assert.equal(html.includes('Vue Microfrontends'), false)
     assert.equal(html.includes('This page is not written yet'), false)
+  })
+
+  it('published tag pages are noindex, follow and the indexable pages are not', async () => {
+    let tag = await router.fetch(new URL(routes.tag.href({ tag: 'vuex' }), 'http://localhost'))
+    let html = await tag.text()
+    assert.equal(tag.status, 200)
+    assert.match(html, /<meta name="robots" content="noindex, follow"\s*\/>/)
+
+    let indexable = [
+      routes.home.href(),
+      routes.posts.href(),
+      routes.post.href({ slug: 'instance-aware-vuex-modules-1' }),
+      routes.resume.href(),
+      '/blog',
+    ]
+    await Promise.all(
+      indexable.map(async (href) => {
+        let response = await router.fetch(new URL(href, 'http://localhost'))
+        assert.equal((await response.text()).includes('name="robots"'), false)
+      }),
+    )
   })
 
   it('a published tag lists its posts, and unknown tags and drafts are 404', async () => {

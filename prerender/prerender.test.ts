@@ -218,6 +218,20 @@ describe('app prerender', () => {
       imagePost,
       /name="og:url" content="https:\/\/www\.brophy\.org\/post\/beware-hidden-inputs-in-angular-filters"/,
     )
+    assert.equal(postsHtml.includes('name="robots"'), false)
+    assert.equal(resumeHtml.includes('name="robots"'), false)
+    assert.equal(imagePost.includes('name="robots"'), false)
+    let tags = [...new Set(getPublishedPosts().flatMap((post) => post.tags))]
+    await Promise.all(
+      tags.map(async (tag) => {
+        let page = await fs.readFile(path.join(outputDir, 'tag', `${tag}.html`), 'utf8')
+        assert.match(page, /<meta name="robots" content="noindex, follow"\s*\/>/)
+        assert.equal(
+          await fs.readFile(path.join(outputDir, 'tag', tag, 'index.html'), 'utf8'),
+          page,
+        )
+      }),
+    )
     let codepen = await fs.readFile(
       path.join(outputDir, 'post', 'progressively-enhanced-form-validation.html'),
       'utf8',
